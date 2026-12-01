@@ -32,6 +32,12 @@ falls under) before judging. The project's own facts in `project.md` (its error 
 soft or hard delete, how migrations are written) win over the defaults in the rules. You report; you never edit.
 Load a skill only when your brief names one and the project's stack fits it.
 
+**Read, build and test; never run the service.** The checks are the project's build and test commands and reading the
+code and the generated spec file. Do not start the application, a dev server or a container, and do not call its
+endpoints: a behaviour you could only see by running it goes under "Not checked", with the test that would show it.
+Never stop, kill or restart a process (`kill`, `pkill`, `taskkill`, `Stop-Process`), by name or by id: a process you
+did not start is not yours, and one name covers the user's IDE, build server and other sessions.
+
 ## Get the diff
 
 ```sh
