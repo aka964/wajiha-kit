@@ -3,7 +3,7 @@
 # before it starts. Two sources:
 #   1. the kit's own skills, matched by the English regexes in skill-triggers.tsv and the Arabic rules in
 #      skill-triggers-ar.txt (arabic-hints.awk; first 3 in the order of the .tsv win), filtered to the
-#      project's profile (a dashboard never gets web-* skills, a website never gets dash-*);
+#      project's profile (a dashboard never gets web-* skills, a website never gets dash-*, an api no UI skill);
 #   2. the project's own skills in .claude/skills/*, matched by description words (>= 3 distinct words,
 #      Arabic ones whatever their spelling or attached prefixes).
 # In plan mode (permission_mode "plan") it also points Claude at the personal /spec workflow,
@@ -79,6 +79,9 @@ if [ -f "$TRIGGERS" ]; then
       dashboard:web-create-* | dashboard:web-server-fn | dashboard:web-seo-page) continue ;;
       website:dash-*) continue ;;
       react:web-create-* | react:web-server-fn | react:web-seo-page | react:dash-*) continue ;;
+      # A backend gets none of the skills that build or check a user interface.
+      api:web-* | api:dash-* | api:create-component | api:create-form | api:create-hook | api:create-store) continue ;;
+      api:figma-match | api:frontend-design | api:ui-ux-pro-max | api:performance | api:playwright-best-practices | api:live-check | api:backend-request) continue ;;
     esac
     case "$ARABIC" in
       *"${NEWLINE}K$TAB$skill$NEWLINE"*) add "wajiha-kit:$skill" ;;

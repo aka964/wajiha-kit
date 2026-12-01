@@ -1,7 +1,7 @@
 {
   "name": "wajiha-kit",
-  "version": "1.18.0",
-  "description": "A complete Claude Code setup for frontends in any stack (React + TypeScript first-class), in four profiles: website (TanStack Start), dashboard (Vite, Next.js or TanStack Start), react (any other stack: React, Vue, Svelte, Angular, plain) and fullstack (site + admin in one tree). Skills, agents, git and live-site guards, format/lint on edit, quality gates, optional browser and library-docs tools (added only if you say yes), and project templates installed by /wajiha-kit:setup. Arabic RTL + English first-class.",
+  "version": "1.19.0",
+  "description": "A complete Claude Code setup for frontends in any stack (React + TypeScript first-class) and for the backend beside them, in five profiles: website (TanStack Start), dashboard (Vite, Next.js or TanStack Start), react (any other stack: React, Vue, Svelte, Angular, plain), fullstack (site + admin in one tree) and api (a backend: layer, contract, OpenAPI, data and security rules, with the build and tests as the gate). Skills, agents, git and live-site guards, format/lint on edit, quality gates, optional browser and library-docs tools (added only if you say yes), and project templates installed by /wajiha-kit:setup. Arabic RTL + English first-class.",
   "author": {
     "name": "Diyar Firas"
   },

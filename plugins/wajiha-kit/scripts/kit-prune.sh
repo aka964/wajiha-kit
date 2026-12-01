@@ -3,7 +3,7 @@
 # left in a dashboard project. Used by /wajiha-kit:setup after the user approved the list. Nothing is ever deleted:
 # applied files are MOVED to .claude/kit-backup/<timestamp>/ so they can be restored.
 #
-#   kit-prune.sh <website|dashboard|react|fullstack> [--apply] [--include-edited] [project-dir]
+#   kit-prune.sh <website|dashboard|react|fullstack|api> [--apply] [--include-edited] [project-dir]
 #
 # Output, one line per file:
 #   REMOVE <path>   identical to a kit template of another profile (safe)
@@ -13,7 +13,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TEMPLATES="$HERE/../templates"
 PROFILE="${1:-}"
-case "$PROFILE" in website | dashboard | react | fullstack) shift ;; *) echo "usage: kit-prune.sh <website|dashboard|react|fullstack> [--apply] [--include-edited] [project-dir]" >&2; exit 64 ;; esac
+case "$PROFILE" in website | dashboard | react | fullstack | api) shift ;; *) echo "usage: kit-prune.sh <website|dashboard|react|fullstack|api> [--apply] [--include-edited] [project-dir]" >&2; exit 64 ;; esac
 APPLY=0
 EDITED=0
 PROJECT="$PWD"
@@ -51,7 +51,7 @@ for file in "$RULES"/*.md; do
   # Which other profile's template is it? Same content = unchanged kit file.
   owner=""
   identical=0
-  for other in website dashboard react; do
+  for other in website dashboard react api; do
     [ "$other" = "$PROFILE" ] && continue
     template="$TEMPLATES/$other/rules/$name"
     [ -f "$template" ] || continue

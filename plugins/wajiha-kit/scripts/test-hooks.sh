@@ -1027,6 +1027,49 @@ export CLAUDE_PROJECT_DIR="$NP"
 run_hook stop-gate.sh "$(stop_input s-np false)"
 if [ "$CODE" -eq 0 ] && printf '%s' "$OUT" | grep -q 'commands.typecheck and commands.allTests' && ! printf '%s' "$OUT" | grep -q 'npm'; then ok; else ko "stop-gate names the config, not npm, in a project without package.json" "exit $CODE: $OUT $ERR"; fi
 
+# --- The api profile: a .NET backend is detected, pruned and hinted as one ----------------------------------
+
+DN="$WORK/Projects (y)/dotnet api"
+mkdir -p "$DN/src/Shop.Api/Properties" "$DN/tests/Shop.Api.Tests" "$DN/src/Shop.Api/bin/Debug" "$DN/.claude/rules"
+printf '<Solution>\n  <Project Path="src/Shop.Api/Shop.Api.csproj" />\n</Solution>\n' >"$DN/Shop.slnx"
+printf '<Project Sdk="Microsoft.NET.Sdk.Web">\r\n  <PropertyGroup>\r\n    <TargetFramework>net10.0</TargetFramework>\r\n  </PropertyGroup>\r\n  <ItemGroup>\r\n    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />\r\n  </ItemGroup>\r\n</Project>\r\n' >"$DN/src/Shop.Api/Shop.Api.csproj"
+printf '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="xunit" Version="2.9.3" />\n  </ItemGroup>\n</Project>\n' >"$DN/tests/Shop.Api.Tests/Shop.Api.Tests.csproj"
+printf '<Project Sdk="Microsoft.NET.Sdk" />\n' >"$DN/src/Shop.Api/bin/Debug/Stale.csproj"
+printf '{"profiles":{"http":{"applicationUrl":"http://localhost:5206"}}}\n' >"$DN/src/Shop.Api/Properties/launchSettings.json"
+OUT="$("$HOOKS/kit-detect-stack.sh" "$DN")"
+if [ "$(printf '%s' "$OUT" | jq -r '[.kind, .profile, .stack.framework, .stack.runtime, .stack.data, .stack.tests, .devPort] | join("|")')" = "dotnet|api|ASP.NET Core|net10.0|EF Core|xunit|5206" ] \
+  && [ "$(printf '%s' "$OUT" | jq -c '[.srcDirs, .sourceTypes, .stopGate.tests]')" = '[["src","tests"],["cs"],"all"]' ] \
+  && [ "$(printf '%s' "$OUT" | jq -r '.commands.typecheck')" = "dotnet build Shop.slnx --nologo -v q" ] \
+  && [ "$(printf '%s' "$OUT" | jq -r '.commands.allTests')" = "dotnet test Shop.slnx --nologo -v q" ]; then ok; else ko "kit-detect-stack reads a .NET solution: framework, runtime, data, tests, folders, port and commands" "$OUT"; fi
+
+# No test project: no test command is invented, and the gap is named.
+rm -rf "$DN/tests"
+OUT="$("$HOOKS/kit-detect-stack.sh" "$DN")"
+if printf '%s' "$OUT" | jq -e '(.commands | has("allTests") | not) and (.missing == ["test project"]) and (.srcDirs == ["src"])' >/dev/null; then ok; else ko "kit-detect-stack invents no test command for a .NET project without tests" "$OUT"; fi
+
+# A solution name with a space is quoted in the commands.
+mv "$DN/Shop.slnx" "$DN/My Shop.slnx"
+[ "$("$HOOKS/kit-detect-stack.sh" "$DN" | jq -r '.commands.typecheck')" = 'dotnet build "My Shop.slnx" --nologo -v q' ] && ok || ko "kit-detect-stack quotes a solution name with a space"
+
+# Neither package.json nor a .NET project: still an error, with both named.
+mkdir -p "$WORK/nothing-here"
+OUT="$("$HOOKS/kit-detect-stack.sh" "$WORK/nothing-here" 2>&1)"
+[ $? -eq 1 ] && printf '%s' "$OUT" | grep -q 'no package.json and no .NET solution' && ok || ko "kit-detect-stack fails on a folder with no project" "$OUT"
+
+# kit-prune knows the profile: a frontend rule left in a backend is a leftover, the backend's own rules stay.
+cp "$PLUGIN/templates/dashboard/rules/data-tables.md" "$PLUGIN/templates/api/rules/layers.md" "$PLUGIN/templates/shared/rules/git.md" "$DN/.claude/rules/"
+OUT="$("$HOOKS/kit-prune.sh" api "$DN")"
+if printf '%s' "$OUT" | grep -q 'REMOVE .claude/rules/data-tables.md' && ! printf '%s' "$OUT" | grep -qE 'layers.md|git.md'; then ok; else ko "kit-prune api removes a dashboard rule and keeps the api and shared ones" "$OUT"; fi
+OUT="$("$HOOKS/kit-prune.sh" dashboard "$DN")"
+printf '%s' "$OUT" | grep -q 'REMOVE .claude/rules/layers.md (api profile' && ok || ko "kit-prune sees an api rule left in another profile" "$OUT"
+
+# The prompt hint offers a backend no skill that builds a user interface.
+printf '{"profile":"api"}' >"$DN/.claude/wajiha-kit.json"
+git -C "$DN" init -q -b task
+export CLAUDE_PROJECT_DIR="$DN"
+run_hook skill-suggest.sh "$(jq -n --arg p "add a table with a filter bar and a form, then commit and refactor it" '{prompt: $p}')"
+if printf '%s' "$OUT" | grep -q 'wajiha-kit:commit-push' && ! printf '%s' "$OUT" | grep -qE 'dash-|create-form|web-'; then ok; else ko "skill-suggest hints no UI skill in an api project" "$OUT"; fi
+
 # --- mode (every mode: mode-test.sh) ------------------------------------------------------------------
 
 MD="$WORK/mode"
@@ -2835,7 +2878,9 @@ typegen_case '{"next":"14.2.3"}' 'tsc --noEmit'
 typegen_case '{"@react-router/dev":"7"}' 'react-router typegen && tsc --noEmit'
 [ "$("$HOOKS/kit-detect-stack.sh" "$TG" | jq -r .devPort)" = 5173 ] && ok || ko "React Router serves on 5173"
 for SETTINGS in "$PLUGIN"/templates/*/settings.json; do
-  jq -e '.permissions | (.ask | index("Bash(npm install *)") != null) and (.allow | index("Bash(npm install *)") == null)' "$SETTINGS" >/dev/null &&
+  # A backend installs with its own tool: the same rule (asked, never allowed), another command.
+  case "$SETTINGS" in */templates/api/settings.json) INSTALL='Bash(dotnet add *)' ;; *) INSTALL='Bash(npm install *)' ;; esac
+  jq -e --arg i "$INSTALL" '.permissions | (.ask | index($i) != null) and (.allow | index($i) == null)' "$SETTINGS" >/dev/null &&
     ok || ko "installs are asked for: $SETTINGS"
 done
 

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Detects a project's stack from package.json, the lockfile and the config files, and prints it as JSON for
+# Detects a project's stack from package.json, the lockfile and the config files (or, with no package.json, from a .NET
+# solution and its project files), and prints it as JSON for
 # /wajiha-kit:setup (the "stack", "srcDirs" and "commands" of .claude/wajiha-kit.json). Reads files only: no installs,
 # never .env. A field it cannot find is an empty string, never a guess. In a monorepo (pnpm/npm/yarn workspaces) it lists
 # the packages as "apps" (path = cwd = the package folder) and their src folders as srcDirs.
@@ -8,9 +9,57 @@
 set -u
 PROJECT="${1:-$PWD}"
 PKG="$PROJECT/package.json"
-[ -f "$PKG" ] || { echo "no package.json in $PROJECT" >&2; exit 1; }
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
 . "$(dirname "$0")/jq-compat.sh"
+
+# A backend with no package.json: a .NET solution or project (the "api" profile). Read from the solution, the project
+# files and launchSettings.json only: nothing is built or restored. The gate runs the whole build and test suite
+# (dotnet has no "tests related to these files"), and .cs is the type the edit hook and the gate watch.
+detect_dotnet() {
+  local solution projects all="" file dir web=false tests="" data="" runtime="" port="" target build test_cmd format src_json
+  solution="$(cd "$PROJECT" 2>/dev/null && { ls -1 -- *.slnx 2>/dev/null; ls -1 -- *.sln 2>/dev/null; } | head -n 1)"
+  projects="$(cd "$PROJECT" 2>/dev/null && find . \( -name bin -o -name obj -o -name node_modules -o -name '.?*' \) -prune -o -type f -name '*.csproj' -print 2>/dev/null | sed 's#^\./##' | sort | head -n 200)"
+  [ -n "$solution" ] || [ -n "$projects" ] || return 1
+  while IFS= read -r file; do
+    [ -n "$file" ] && [ -f "$PROJECT/$file" ] && all="$all
+$(tr -d '\r' <"$PROJECT/$file")"
+  done <<<"$projects"
+  printf '%s' "$all" | grep -q 'Sdk="Microsoft.NET.Sdk.Web"' && web=true
+  if printf '%s' "$all" | grep -Eqi 'PackageReference[^>]*Include="xunit'; then tests=xunit
+  elif printf '%s' "$all" | grep -Eqi 'PackageReference[^>]*Include="NUnit"'; then tests=nunit
+  elif printf '%s' "$all" | grep -Eqi 'PackageReference[^>]*Include="MSTest'; then tests=mstest; fi
+  if printf '%s' "$all" | grep -q 'Include="Microsoft.EntityFrameworkCore'; then data="EF Core"
+  elif printf '%s' "$all" | grep -q 'Include="Dapper"'; then data="Dapper"; fi
+  runtime="$(printf '%s' "$all" | sed -n 's#.*<TargetFrameworks\{0,1\}>\([^<;]*\).*#\1#p' | head -n 1)"
+  # The top folders that hold a project (src, tests): the gate watches those. A project in the root leaves the list
+  # empty, and the hooks then watch the source types wherever they are.
+  src_json="$(printf '%s\n' "$projects" | awk -F/ 'NF > 2 { print $1 }' | sort -u | jq -R . | jq -s 'map(select(. != ""))')"
+  file="$(cd "$PROJECT" 2>/dev/null && find . \( -name bin -o -name obj -o -name '.?*' \) -prune -o -type f -name launchSettings.json -print 2>/dev/null | head -n 1)"
+  [ -n "$file" ] && port="$(tr -d '\r' <"$PROJECT/$file" | grep -oE 'http://localhost:[0-9]+' | head -n 1 | grep -oE '[0-9]+$')"
+  # The solution is named when there is one: several projects in a folder make a bare `dotnet build` ambiguous.
+  target=""
+  if [ -n "$solution" ]; then
+    case "$solution" in *[!A-Za-z0-9._/-]*) target=" \"$solution\"" ;; *) target=" $solution" ;; esac
+  fi
+  build="dotnet build$target --nologo -v q"
+  test_cmd=""
+  [ -n "$tests" ] && test_cmd="dotnet test$target --nologo -v q"
+  format="dotnet format$target --include"
+  jq -n --arg fw "$([ "$web" = true ] && echo 'ASP.NET Core' || echo '.NET')" --arg runtime "$runtime" --arg data "$data" --arg tests "$tests" \
+    --arg solution "$solution" --argjson src "$src_json" --arg port "$port" --arg build "$build" --arg test "$test_cmd" --arg format "$format" \
+    '{kind: "dotnet", profile: "api",
+      stack: {packageManager: "dotnet", run: "dotnet", framework: $fw, runtime: $runtime, router: "", data: $data, state: "", styling: "",
+              tests: $tests, e2e: "", lint: "", format: "dotnet format", i18n: "", forms: "", typescript: false, solutionTsconfig: false},
+      solution: $solution, srcDirs: $src, sourceTypes: ["cs"], apps: [], devPort: $port,
+      commands: ({typecheck: $build, relatedTests: "", formatFile: $format} + (if $test == "" then {} else {allTests: $test} end)),
+      stopGate: {tests: "all"},
+      missing: ([if $tests == "" then "test project" else empty end])}'
+}
+if [ ! -f "$PKG" ]; then
+  detect_dotnet && exit 0
+  echo "no package.json and no .NET solution or project in $PROJECT" >&2
+  exit 1
+fi
 
 # Monorepo: the workspace packages (pnpm-workspace.yaml "packages:" or package.json "workspaces") count as part of the project.
 WS_GLOBS="$({ [ -f "$PROJECT/pnpm-workspace.yaml" ] && sed -n "s/^[[:space:]]*-[[:space:]]*['\"]\{0,1\}\([^'\"#]*\)['\"]\{0,1\}[[:space:]]*\$/\1/p" "$PROJECT/pnpm-workspace.yaml"; jq -r '(.workspaces // []) | (if type == "object" then .packages else . end)[]?' "$PKG" 2>/dev/null; } | sed 's#/$##')"

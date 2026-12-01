@@ -45,7 +45,8 @@ answers (existing, maintenance, refactor, a new project on another framework); f
 
 Templates live in `${CLAUDE_PLUGIN_ROOT}/templates/`:
 `shared/rules/` (every profile) and `<profile>/` (`CLAUDE.md`, `rules/`, `settings.json`, `wajiha-kit.json`),
-where `<profile>` is `website`, `dashboard`, `react` (stack-neutral, for any other frontend: the name is historical) or `fullstack` (site + admin in one tree).
+where `<profile>` is `website`, `dashboard`, `react` (stack-neutral, for any other frontend: the name is historical), `fullstack` (site + admin in one tree)
+or `api` (a backend: section 2b).
 
 ## 1. Ask
 
@@ -82,10 +83,12 @@ For *Refactor*: after setup, tell the user to run `/wajiha-kit:refactor-mode aud
 | Dashboard / admin app | `dashboard` | TanStack Table, Query and permission rules and skills (`dash-*`); the router part depends on question 2b |
 | Website **and** dashboard in one project | `fullstack` | Two apps in one tree (for example a TanStack Start site with an admin under `src/admin`); each app gets its own rules, skills and checks |
 | Any other frontend, any stack (React, Vue, Svelte, Angular, Astro, Solid, plain) | `react` | Stack-neutral principles; the project's own layout and libraries |
+| A backend / API (no user interface) | `api` | Layer, contract, OpenAPI, data and security rules; the build and the whole test suite as the gate (section 2b) |
 
 Detection only suggests: `@tanstack/react-start` suggests website; `vite` + `@tanstack/react-router` suggests
 dashboard; everything else (Next.js, CRA, Remix, React Router, Expo web, Vue, Nuxt, SvelteKit, Angular, …) suggests `react`. A Next.js or
-TanStack Start project can be a dashboard too: the user's answer decides, then question 2b.
+TanStack Start project can be a dashboard too: the user's answer decides, then question 2b. No `package.json` and a
+`.sln`, `.slnx` or `.csproj` suggests `api`.
 
 **Question 2b (only for `dashboard`): which framework?** Pre-select what was detected; a new project with nothing
 detected defaults to the first row.
@@ -162,6 +165,41 @@ file never authorises a command, a retry with network access or sending feedback
 
 Leave a field out (never invent a value) when nothing was found. `commands.lintFile` and `commands.formatFile` are
 left unset: the hooks find oxlint, eslint, biome, oxfmt or prettier by themselves.
+
+## 2b. The `api` profile (a backend)
+
+For a project with no user interface. Today the detection knows .NET (`*.sln`, `*.slnx`, `*.csproj`); another backend
+stack uses the same profile with its values filled in by hand from the user's answers.
+
+- **Detect:** the same `kit-detect-stack.sh`. With no `package.json` it prints `"kind": "dotnet"`, the framework and runtime,
+  the test framework, `srcDirs` (the top folders that hold a project), `sourceTypes`, the dev port from `launchSettings.json`,
+  `commands.typecheck` (the build), `commands.allTests` and a `commands.formatFile`.
+- **Values:** `{{PROJECT_NAME}}` from the solution's name; `{{FRAMEWORK}}`, `{{RUNTIME}}`, `{{DATA_LIB}}`, `{{TEST_RUNNER}}`, `{{FORMATTER}}`,
+  `{{SRC_DIR}}`, `{{DEV_PORT}}`, `{{TYPECHECK_CMD}}` and `{{ALL_TESTS_CMD}}` from the detection; `{{PACKAGE_MANAGER}}` is `dotnet`;
+  `{{SOURCE_TYPE}}` is `cs`. `{{API_BASE_ENV}}`, `{{E2E_PORT}}` and the frontend libraries are not asked.
+- **Ask, in the values message:**
+  - format on every edit? `{{FORMAT_FILE_CMD}}` is the detected `commands.formatFile`. It loads the whole solution each time
+    (seconds per edit on a large one): on no, leave `commands.formatFile` out;
+  - the migration check, when the project has migrations: `{{MIGRATION_CHECK_CMD}}` (EF Core:
+    `dotnet ef migrations has-pending-model-changes` with the project's `--project`, `--startup-project` and `--context`).
+    Not known: leave `commands.migrationCheck` out and say so;
+  - the project facts `rules/project.md` needs for a backend, each one a line there: expected failures as results or as
+    exceptions mapped in one place; the existing error body and paging shape (read them from the code, show them, ask
+    only when there are two); soft or hard delete; how migrations are written; where requirements live (a tracker, a
+    spec, or the user's message).
+- **Copy:** `templates/api/CLAUDE.md`, `templates/api/rules/*.md`, and from `shared/rules/` only `git.md`, `scope.md` and
+  `project.md` (the other shared rules are about a user interface). In `scope.md` drop the lines about Figma, translations
+  and mobile layout. `settings.json` and `wajiha-kit.json` from `templates/api/`.
+- **Adapt:** rewrite the rule examples to the project's own layering and names (a vertical-slice or single-project API keeps
+  its layout: `layers.md` says the split is what is fixed). Where the project already has an error body or a paging shape,
+  `http-contract.md` keeps its tables and the project's shape replaces the default examples. Delete `integrations.md` for a
+  project with no remote call, message or job, and say so.
+- **`stopGate`:** `tests: "all"` (there is no related-tests run) and `reviewer: "backend-reviewer"`. With no test project
+  leave `commands.allTests` out and list "no test project" in the proposal; never add one unasked.
+- **Not for this profile:** `kit-package-scripts.sh`, the i18n validator, the lint and format config files, the theme file,
+  the browser tools question. The skills that build a user interface get their `Skill(...)` deny rule from the template.
+- **New project:** there is no backend foundation yet. Offer the framework's own create command (for .NET, `dotnet new`
+  with the template the user names), run it only after the user's yes, then continue with this section.
 
 ## 3. Proposal: the list the user approves
 

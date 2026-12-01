@@ -19,9 +19,9 @@ frontend team would write down, and enforces the ones that can be enforced.
 | What | Count |
 | ---- | ----- |
 | Skills (create a component, form, table, route, store, hook; verify, review, refactor, commit, modes, ...) | 32 |
-| Agents (reviewer, bug hunter, security, SEO and accessibility auditors, planner, test engineer, ...) | 14 |
+| Agents (reviewer, backend reviewer, bug hunter, security, SEO and accessibility auditors, planner, test engineer, ...) | 15 |
 | Hooks (guards, format + lint on edit, quality gate, code review, skill suggestions) | 8 events |
-| Project profiles | `website`, `dashboard` (Vite, Next.js or TanStack Start), `react` (any stack), `fullstack` (site + admin in one tree) |
+| Project profiles | `website`, `dashboard` (Vite, Next.js or TanStack Start), `react` (any stack), `fullstack` (site + admin in one tree), `api` (a backend; detection knows .NET) |
 
 ## Install
 

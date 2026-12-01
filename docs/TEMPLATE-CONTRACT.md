@@ -1,6 +1,6 @@
 # wajiha-kit — template contract
 
-One plugin (`wajiha-kit`), four profiles. `/wajiha-kit:setup` asks for the
+One plugin (`wajiha-kit`), five profiles. `/wajiha-kit:setup` asks for the
 profile and copies `templates/shared/` + `templates/<profile>/` into the project.
 
 | Profile   | Stack (reference project)                                                                 |
@@ -9,6 +9,7 @@ profile and copies `templates/shared/` + `templates/<profile>/` into the project
 | dashboard | Vite + React 19 SPA (or TanStack Start in SPA mode, or Next.js App Router: `variants/`), TanStack Router (file routes, typed search params), TanStack Query, TanStack Table, Zustand, base-ui / shadcn-style primitives, Tailwind v4, i18next RTL + English, react-hook-form + zod, Sentry, Vitest + MSW, Playwright + axe, oxlint + oxfmt, npm |
 | react     | Any other frontend (Next.js, React Router, Vite, Vue, Svelte, Angular, plain, ...): stack-neutral principles, adapted by setup to what it detects; the name is historical |
 | fullstack | A site and an admin in one tree: the website rules for the site, the dashboard rules scoped to the admin folder   |
+| api       | A backend with no user interface (detection knows .NET: ASP.NET Core, EF Core, xUnit): layer, HTTP contract, OpenAPI, data, integration, security and evidence rules; the gate runs the build and the whole test suite; `backend-reviewer` reviews |
 
 ## Layout
 

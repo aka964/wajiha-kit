@@ -1,0 +1,54 @@
+{
+  "projectName": "{{PROJECT_NAME}}",
+  "projectDescription": "{{PROJECT_DESCRIPTION}}",
+  "profile": "api",
+  "mode": "existing",
+  "liveHosts": [
+    "{{LIVE_HOST}}"
+  ],
+  "uatHost": "{{UAT_HOST}}",
+  "githubRepo": "{{GITHUB_REPO}}",
+  "defaultBranch": "{{DEFAULT_BRANCH}}",
+  "protectedBranches": [
+    "main",
+    "master"
+  ],
+  "devPort": "{{DEV_PORT}}",
+  "protectedPaths": [
+    ".env",
+    ".env.*",
+    ".github/**",
+    "deploy/**",
+    "**/appsettings.Production.json",
+    "**/secrets.json"
+  ],
+  "generatedPaths": [
+    "**/bin/**",
+    "**/obj/**"
+  ],
+  "srcDirs": [
+    "{{SRC_DIR}}"
+  ],
+  "sourceTypes": [
+    "{{SOURCE_TYPE}}"
+  ],
+  "stack": {
+    "packageManager": "{{PACKAGE_MANAGER}}",
+    "framework": "{{FRAMEWORK}}",
+    "runtime": "{{RUNTIME}}",
+    "data": "{{DATA_LIB}}",
+    "tests": "{{TEST_RUNNER}}",
+    "format": "{{FORMATTER}}"
+  },
+  "commands": {
+    "typecheck": "{{TYPECHECK_CMD}}",
+    "allTests": "{{ALL_TESTS_CMD}}",
+    "formatFile": "{{FORMAT_FILE_CMD}}",
+    "migrationCheck": "{{MIGRATION_CHECK_CMD}}"
+  },
+  "stopGate": {
+    "tests": "all",
+    "review": true,
+    "reviewer": "backend-reviewer"
+  }
+}

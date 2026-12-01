@@ -3,6 +3,32 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.19.0
+A backend beside the frontend: the `api` profile, hooks that work on a stack that is not a web one, and one list shape in every foundation.
+
+- **The `api` profile.** `/wajiha-kit:setup` now sets up a project with no user interface instead of stopping on a missing
+  `package.json`. `kit-detect-stack.sh` reads a .NET solution and its project files (framework, runtime, data library, test
+  framework, the folders that hold a project, the dev port, the build and test commands); nothing is built or restored. The
+  profile brings `CLAUDE.md`, `settings.json`, `wajiha-kit.json` and nine rules: `layers`, `domain-design`, `http-contract`,
+  `openapi`, `data`, `integrations`, `api-security`, `observability` and `evidence`. The rules are stack-neutral; only the
+  detection knows .NET so far.
+- **`backend-reviewer`**, a new agent (15 now): layers, rule ownership, the HTTP contract and its OpenAPI, data and migrations,
+  access, failure paths and tests. It reports and never edits.
+- **Hooks on any stack.** `sourceTypes` in `wajiha-kit.json` (`["cs"]`) names the file types a project adds to the web ones:
+  the edit hook formats and lints them with `commands.formatFile` and `commands.lintFile` (it guesses no tool), and the gate
+  counts them as source. `stopGate.reviewer` names the agent the gate asks for a review (default `frontend-reviewer`; a
+  value that is not an agent name falls back to it). In a project without `package.json` the gate's notices name the
+  config keys to set, not an npm script. With `stopGate.tests: "all"` the gate already ran any build and test command.
+- **A backend gets no UI skill.** The prompt hint and the profile's deny rules leave out the `web-*`, `dash-*`, `create-*`,
+  design, performance, Playwright and browser-check skills; `kit-prune.sh` knows the profile.
+- **One list shape.** The dashboard foundation reads and sends what the fullstack admin already did:
+  `?page=1&pageSize=10&sort=name,asc` answered with `{ items, total, page, pageSize }` (`page` starts at 1). It was the
+  Spring shape before (`content`, `totalElements`, 0-based `page`), so one backend could not serve both. `toPageCount` works
+  out the page count; the two dashboard setup-eval specs moved to the same shape (the evals were not re-run).
+- Proven: the dashboard's `check:full` (1401 unit tests, 336 e2e, the build) on Windows; the hook suite in a Linux container,
+  1610 passed against 1602 before the hook change, the same 3 failing in both (the container has no `en_US.UTF-8` locale).
+  The 7 cases for the `api` profile ran on their own. Not proven: setup on a real backend end to end, and shellcheck.
+
 ## 1.18.0
 Every finding from rebuilding the kit's own website on the website foundation (40 items) is handled in the plugin.
 

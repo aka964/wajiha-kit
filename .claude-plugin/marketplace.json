@@ -11,7 +11,7 @@
     {
       "name": "wajiha-kit",
       "source": "./plugins/wajiha-kit",
-      "description": "Skills, agents, guards, quality gates and project templates in four profiles: website, dashboard (Vite, Next.js or TanStack Start), react (any stack) and fullstack (site + admin).",
+      "description": "Skills, agents, guards, quality gates and project templates in five profiles: website, dashboard (Vite, Next.js or TanStack Start), react (any stack), fullstack (site + admin) and api (a backend).",
       "category": "development"
     }
   ]
