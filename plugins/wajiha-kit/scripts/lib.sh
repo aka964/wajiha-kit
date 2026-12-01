@@ -89,12 +89,13 @@ if [ -f "$KIT_CONFIG" ]; then
        (.guards | if type == "object"
           then [to_entries[] | select(.value | tostring | . == "false" or . == "off" or . == "0" or . == "no") | .key | clean] | join("\u001f")
           else "" end),
-       (if all(.srcDirs, .protectedBranches, .liveHosts, .protectedPaths, .generatedPaths; . == null or type == "array" or type == "string")
+       (.sourceTypes | l),
+       (if all(.srcDirs, .protectedBranches, .liveHosts, .protectedPaths, .generatedPaths, .sourceTypes; . == null or type == "array" or type == "string")
           then "ok" else "types" end)] | join("\u001e")
     end' "$KIT_CONFIG" 2>/dev/null)" || KIT_RAW_LISTS=""
 fi
 IFS=$'\036' read -r RAW_SRC_DIRS RAW_SRC_DIR RAW_NAME RAW_MODE RAW_BRANCH RAW_REPO RAW_UAT RAW_PORT RAW_PROTECTED RAW_LIVE \
-  RAW_PROTECTED_PATHS RAW_GENERATED RAW_ALLOW_JS RAW_OFF RAW_STATE <<<"$KIT_RAW_LISTS"
+  RAW_PROTECTED_PATHS RAW_GENERATED RAW_ALLOW_JS RAW_OFF RAW_TYPES RAW_STATE <<<"$KIT_RAW_LISTS"
 [ -n "$RAW_STATE" ] && KIT_CONFIG_STATE="$RAW_STATE"
 
 # The source folders the gates watch: .srcDirs (list) or .srcDir (string) in wajiha-kit.json, default src.
@@ -442,6 +443,19 @@ if [ -z "$KIT_ANYWHERE" ]; then
   done <<<"$KIT_SRC_DIRS"
 fi
 KIT_CODE_TYPES="ts tsx js jsx mjs cjs mts cts vue svelte astro html css scss sass less"
+# The source types a project adds to the web ones: "sourceTypes": ["cs"] in wajiha-kit.json (a backend, a mobile app).
+# The edit hook formats and lints them with commands.formatFile and commands.lintFile, and the gate counts them as
+# source. A name is letters and digits only (it goes into shell patterns and git pathspecs); anything else is dropped.
+KIT_EXTRA_TYPES="$(printf '%s' "${RAW_TYPES:-}" | tr '\037' '\n' | sed 's/^\.//' | grep -E '^[A-Za-z0-9]+$' | tr '\n' ' ')"
+KIT_EXTRA_TYPES="${KIT_EXTRA_TYPES% }"
+[ -n "$KIT_EXTRA_TYPES" ] && KIT_CODE_TYPES="$KIT_CODE_TYPES $KIT_EXTRA_TYPES"
+
+# True when the file is of a type the project added with sourceTypes.
+kit_extra_type() {
+  local name
+  for name in $KIT_EXTRA_TYPES; do case "$1" in *."$name") return 0 ;; esac; done
+  return 1
+}
 # Never source: installed, built or tool-owned. The first list at any depth, the second at the project root only
 # (a feature may well be called build or out).
 KIT_NOT_SOURCE="node_modules dist"

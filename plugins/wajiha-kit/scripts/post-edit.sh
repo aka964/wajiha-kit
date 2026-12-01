@@ -6,6 +6,8 @@
 #   ts, js, vue, svelte, astro             → the project's linter (oxlint, eslint or biome); errors go back to
 #                                            Claude (exit 2), oxlint warnings as context
 #   <srcDir>/**/locales/*.json             → the i18n validator; violations go back to Claude (exit 2)
+#   a type the project names in sourceTypes → commands.formatFile and commands.lintFile, when set (cs, py, ...);
+#                                            nothing is guessed for it
 # Which files: srcDirs / srcDir in .claude/wajiha-kit.json, else the code wherever it is (kit_watched). {"commands": {"formatFile": "...",
 # "lintFile": "..."}} replaces the detection; the file path is appended to the command.
 #
@@ -39,7 +41,7 @@ note_and_exit() {
 kit_watched "$REL" || note_and_exit
 case "$REL" in
   *.ts | *.tsx | *.js | *.jsx | *.mjs | *.cjs | *.mts | *.cts | *.vue | *.svelte | *.astro | *.html | *.css | *.scss | *.sass | *.less | *.json) ;;
-  *) note_and_exit ;;
+  *) kit_extra_type "$REL" || note_and_exit ;;
 esac
 
 # Remember the src/ files the MAIN session edited (subagent hook input carries an agent_id), so the
@@ -113,6 +115,13 @@ $(printf '%s\n' "$LINT" | grep -vE '^\s*$' | tail -n 30)"
             ;;
         esac
       }
+    fi
+    ;;
+  *)
+    # A type from sourceTypes has no linter the kit knows: only the project's own command lints it.
+    if kit_extra_type "$REL" && [ -n "$LINT_CMD" ]; then
+      LINT="$(sh -c "$LINT_CMD \"\$0\"" "$REL" 2>&1)" || PROBLEMS="lint errors in $REL (fix them; don't silence them):
+$(printf '%s\n' "$LINT" | grep -vE '^\s*$' | tail -n 30)"
     fi
     ;;
 esac

@@ -5,7 +5,8 @@
 #   the related tests: commands.relatedTests (the changed files are appended), else vitest related or jest --findRelatedTests
 #   commands.i18nValidate from .claude/wajiha-kit.json (only when a locale file changed)
 # and, on failure, blocks the stop (exit 2) with the errors so Claude fixes them first. When it passes,
-# it blocks once more per stop chain to ask for a code review by the frontend-reviewer agent (Opus).
+# it blocks once more per stop chain to ask for a code review by the frontend-reviewer agent (Opus), or by the agent
+# the project names in stopGate.reviewer (a backend names its own reviewer).
 #
 # It stays out of the way: nothing changed in src/ this session → skip; the same src/ state was
 # already gated → skip; and it gives up after 3 blocks in a row so a stubborn failure can't loop
@@ -19,6 +20,13 @@ hook_notice() { jq -nc --arg m "$1" '{systemMessage: $m}'; }
 OUTPUT_LINES=60
 
 hook_read_input
+# What the user is told to run by hand. A project without package.json has no npm script to name.
+CHECK_HINT="Run npm run check yourself"
+NO_TOOL_HINT="is npm install done?"
+if [ ! -f "$HOOK_ROOT/package.json" ]; then
+  CHECK_HINT="Run the project's build and tests yourself"
+  NO_TOOL_HINT="set commands.typecheck and commands.allTests in .claude/wajiha-kit.json"
+fi
 # read-only runs no project code, and the fix the gate would ask for is what that mode refuses.
 if [ -f "$HOOK_STATE_DIR/task-mode.json" ] && [ "$(jq -r '.mode // empty' "$HOOK_STATE_DIR/task-mode.json" 2>/dev/null)" = read-only ]; then exit 0; fi
 ACTIVE="$(hook_field '.stop_hook_active')"
@@ -47,7 +55,7 @@ REVIEW_DONE="$(read_session '.reviewDone')"
 [ "$FINGERPRINT" = "$LAST_GATED" ] && exit 0
 # A stop that a previous block forced may re-check a fix, but never more than the cap.
 if [ "$ACTIVE" = "true" ] && [ "$BLOCKS" -ge "$MAX_BLOCKS_IN_A_ROW" ]; then
-  hook_notice "The quality gate stopped blocking after $MAX_BLOCKS_IN_A_ROW failed tries, so the checks may still be failing. Run npm run check yourself before you commit."
+  hook_notice "The quality gate stopped blocking after $MAX_BLOCKS_IN_A_ROW failed tries, so the checks may still be failing. $CHECK_HINT before you commit."
   exit 0
 fi
 
@@ -91,7 +99,10 @@ fi
 
 TEST_FILES=()
 while IFS= read -r file; do
-  case "$file" in *.ts | *.tsx | *.js | *.jsx | *.mjs | *.cjs | *.mts | *.cts | *.vue | *.svelte | *.astro) [ -f "$file" ] && TEST_FILES+=("$file") ;; esac
+  case "$file" in
+    *.ts | *.tsx | *.js | *.jsx | *.mjs | *.cjs | *.mts | *.cts | *.vue | *.svelte | *.astro) [ -f "$file" ] && TEST_FILES+=("$file") ;;
+    *) kit_extra_type "$file" && [ -f "$file" ] && TEST_FILES+=("$file") ;;
+  esac
 done <<<"$CHANGED"
 # {"stopGate": {"tests": "all"}} runs the whole unit suite (commands.allTests, default `vitest run`)
 # instead of only the tests related to the changed files.
@@ -185,7 +196,7 @@ fi
 
 # Nothing could run: no verdict to record.
 if [ -z "$PASSED$FAILURES" ]; then
-  hook_notice "The quality gate ran no check: no typecheck or test tool was found (is npm install done?). Nothing was verified. Run npm run check yourself."
+  hook_notice "The quality gate ran no check: no typecheck or test tool was found ($NO_TOOL_HINT). Nothing was verified. $CHECK_HINT."
   exit 0
 fi
 
@@ -203,6 +214,13 @@ if [ -z "$FAILURES" ] && [ "$REVIEW_DONE" != true ] && ! { [ -f "$KIT_CONFIG" ] 
   REVIEW_DONE=true
 fi
 REVIEW_SCOPE="the uncommitted changes"
+# The agent that reviews: stopGate.reviewer when the project names one, else the kit's frontend reviewer. The name goes
+# into the message Claude acts on, so it is an agent name and nothing else.
+REVIEWER="$(kit_get '.stopGate.reviewer' '')"
+case "$REVIEWER" in
+  '' | *[!A-Za-z0-9:_-]*) REVIEWER_ASK='frontend-reviewer agent (Agent tool, subagent_type "frontend-reviewer"; it runs on Opus)' ;;
+  *) REVIEWER_ASK="$REVIEWER agent (Agent tool, subagent_type \"$REVIEWER\")" ;;
+esac
 [ -n "$COMMITTED" ] && REVIEW_SCOPE="what this session committed (git log -p ${SINCE_HEAD:+${SINCE_HEAD:0:10}..}HEAD -- . ':(exclude,icase)*.env*') and the uncommitted changes"
 GATED="$FINGERPRINT"
 if [ -z "$FAILURES" ]; then
@@ -219,7 +237,7 @@ FILE_COUNT="$(printf '%s\n' "$CHANGED" | grep -c .)"
 if [ -z "$FAILURES" ]; then
   "$(dirname "$0")/record-gate.sh" pass stop-hook "${PASSED#, } on $FILE_COUNT changed src files"
   if [ "$REVIEW_NOW" = true ]; then
-    echo "The quality gate passed on $FILE_COUNT changed src files. Before you finish, run a code review: start the frontend-reviewer agent (Agent tool, subagent_type \"frontend-reviewer\"; it runs on Opus) on $REVIEW_SCOPE. Fix every real finding (correctness, the project's rules); skip nitpicks. Do not run the review a second time after fixing. Then finish." >&2
+    echo "The quality gate passed on $FILE_COUNT changed src files. Before you finish, run a code review: start the $REVIEWER_ASK on $REVIEW_SCOPE. Fix every real finding (correctness, the project's rules); skip nitpicks. Do not run the review a second time after fixing. Then finish." >&2
     exit 2
   fi
   exit 0

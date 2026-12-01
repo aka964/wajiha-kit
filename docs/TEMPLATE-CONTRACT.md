@@ -106,6 +106,10 @@ The Stop gate looks at the uncommitted changes and at what was committed since t
 passed), leaving out what is already on `origin/<defaultBranch>`.
 `stopGate.tests`: `related` (default, only tests related to changed files) or `all` (runs `commands.allTests`).
 `stopGate.review: false` turns off the end-of-turn code review by the `frontend-reviewer` agent (Opus).
+`stopGate.reviewer`: the agent that review is asked of (default `frontend-reviewer`); a name of letters, digits, `:`, `_` and `-`, anything else falls back to the default.
+`sourceTypes`: file types the project adds to the web ones the hooks know, without the dot (`["cs"]`, `["py"]`). The edit hook then runs
+`commands.formatFile` and `commands.lintFile` on such a file (it guesses no tool for it), and the gate counts it as source. With
+`stopGate.tests: "all"`, `commands.typecheck` and `commands.allTests`, the gate runs any stack's build and tests (`dotnet build`, `dotnet test`).
 `hooks.skillSuggest: false` turns off the per-prompt skill suggestions.
 
 ## package.json scripts (names are fixed; hooks, rules and CLAUDE.md use them)
