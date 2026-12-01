@@ -46,9 +46,20 @@ BASELINE="$(read_session '.baseline')"
 LAST_GATED="$(read_session '.lastGated')"
 BLOCKS="$(read_session '.blocks')"
 BLOCKS="${BLOCKS:-0}"
-# One review request per stop chain: a stop that nothing blocked yet (stop_hook_active false) starts a new chain.
+# One review request per prompt of the user's. prompt-hints.sh counts those prompts; a review that ran in the background
+# ends the stop chain, and the fixes after it must not be asked for a review again. Without that count (an older
+# session, a hook that did not run) it is one request per stop chain: a stop that nothing blocked yet starts a new one.
 REVIEW_DONE="$(read_session '.reviewDone')"
-[ "$ACTIVE" = "true" ] || REVIEW_DONE=""
+REVIEW_ROUND="$(read_session '.reviewRound')"
+ROUND_FILE="$HOOK_STATE_DIR/sessions/${SESSION_ID:-unknown}.round"
+ROUND=""
+# Read only when it is there: a missing file in a redirect is reported by the shell itself, past any 2>/dev/null after it.
+[ -f "$ROUND_FILE" ] && ROUND="$(tr -cd '0-9' <"$ROUND_FILE")"
+if [ -n "$ROUND" ]; then
+  [ "$REVIEW_ROUND" = "$ROUND" ] || REVIEW_DONE=""
+else
+  [ "$ACTIVE" = "true" ] || REVIEW_DONE=""
+fi
 
 # Untouched since the session started (the changes predate it) or since the last gate ran.
 [ "$FINGERPRINT" = "$BASELINE" ] && exit 0
@@ -212,6 +223,7 @@ REVIEW_NOW=false
 if [ -z "$FAILURES" ] && [ "$REVIEW_DONE" != true ] && ! { [ -f "$KIT_CONFIG" ] && [ "$(jq -r '.stopGate.review' "$KIT_CONFIG" 2>/dev/null)" = false ]; }; then
   REVIEW_NOW=true
   REVIEW_DONE=true
+  REVIEW_ROUND="$ROUND"
 fi
 REVIEW_SCOPE="the uncommitted changes"
 # The agent that reviews: stopGate.reviewer when the project names one, else the kit's frontend reviewer. The name goes
@@ -230,8 +242,8 @@ if [ -z "$FAILURES" ]; then
   SINCE_TIME="$(date +%s)"
 fi
 jq -n --arg baseline "$BASELINE" --arg gated "$GATED" --arg head "$SINCE_HEAD" --arg at "$SINCE_TIME" \
-  --argjson blocks "$NEXT_BLOCKS" --argjson reviewDone "${REVIEW_DONE:-false}" \
-  '{baseline: $baseline, sinceHead: $head, sinceTime: $at, lastGated: $gated, blocks: $blocks, reviewDone: $reviewDone}' >"$SESSION_FILE"
+  --argjson blocks "$NEXT_BLOCKS" --argjson reviewDone "${REVIEW_DONE:-false}" --arg reviewRound "${REVIEW_ROUND:-}" \
+  '{baseline: $baseline, sinceHead: $head, sinceTime: $at, lastGated: $gated, blocks: $blocks, reviewDone: $reviewDone, reviewRound: $reviewRound}' >"$SESSION_FILE"
 
 FILE_COUNT="$(printf '%s\n' "$CHANGED" | grep -c .)"
 if [ -z "$FAILURES" ]; then

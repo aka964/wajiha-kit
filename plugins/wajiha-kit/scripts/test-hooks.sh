@@ -1013,6 +1013,23 @@ printf 'class A { int y; }\n' >"$NW/src/Api/A.cs"
 run_hook stop-gate.sh "$(stop_input s-nw2 false)"
 if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'subagent_type "frontend-reviewer"' && ! printf '%s' "$ERR" | grep -q 'ignore the rules'; then ok; else ko "stop-gate falls back to the kit's reviewer for a name that is not a name" "exit $CODE: $ERR"; fi
 
+# One review per prompt of the user's, however many stops its work takes: a review that ran in the background ends the
+# stop chain, and the fixes after it start a new one that must not be asked again.
+nw_config '["cs"]' '"backend-reviewer"'
+nw_prompt() { jq -n --arg p "$1" '{hook_event_name: "UserPromptSubmit", session_id: "s-round", prompt: $p}'; }
+run_hook prompt-hints.sh "$(nw_prompt "add the endpoint")"
+printf 'class A { int r1; }\n' >"$NW/src/Api/A.cs"
+run_hook stop-gate.sh "$(stop_input s-round false)"
+if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'backend-reviewer'; then ok; else ko "stop-gate asks for a review on the prompt's first passing stop" "exit $CODE: $ERR"; fi
+run_hook prompt-hints.sh "$(nw_prompt "<task-notification>the review agent finished</task-notification>")"
+printf 'class A { int r2; }\n' >"$NW/src/Api/A.cs"
+run_hook stop-gate.sh "$(stop_input s-round false)"
+if [ "$CODE" -eq 0 ] && [ -z "$ERR" ]; then ok; else ko "stop-gate does not ask again for the fixes after a background review (a new stop chain, the same prompt)" "exit $CODE: $ERR"; fi
+run_hook prompt-hints.sh "$(nw_prompt "now add paging")"
+printf 'class A { int r3; }\n' >"$NW/src/Api/A.cs"
+run_hook stop-gate.sh "$(stop_input s-round false)"
+if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'backend-reviewer'; then ok; else ko "stop-gate asks again after the user's next prompt" "exit $CODE: $ERR"; fi
+
 # No package.json: the notices name no npm script.
 NP="$WORK/no-package-json"
 mkdir -p "$NP/src" "$NP/.claude"

@@ -7,6 +7,23 @@ set -u
 hook_read_input
 PROMPT="$(hook_field '.prompt' | tr '[:upper:]' '[:lower:]')"
 [ -z "$PROMPT" ] && exit 0
+# The Stop gate asks for one code review per prompt of the user's. Count those prompts here: an agent's hand-back or a
+# task notification also arrives as a prompt, and is still the same round of work.
+case "$PROMPT" in
+  *'<agent-message'* | *'subagent hand-back'* | *'<task-notification'*) ;;
+  *)
+    ROUND_SESSION="$(hook_field '.session_id')"
+    case "$ROUND_SESSION" in
+      '' | *[!A-Za-z0-9._-]*) ;;
+      *)
+        ROUND_FILE="$HOOK_STATE_DIR/sessions/$ROUND_SESSION.round"
+        ROUND_NOW=""
+        [ -f "$ROUND_FILE" ] && ROUND_NOW="$(tr -cd '0-9' <"$ROUND_FILE")"
+        mkdir -p "$HOOK_STATE_DIR/sessions" 2>/dev/null && printf '%s\n' "$((${ROUND_NOW:-0} + 1))" >"$ROUND_FILE" 2>/dev/null
+        ;;
+    esac
+    ;;
+esac
 SECRET_MSG=""
 HINTS=""
 # A hook prints one JSON object or none: the warning and the hints go out together, at every exit.
