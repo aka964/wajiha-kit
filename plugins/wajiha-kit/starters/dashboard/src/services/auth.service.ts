@@ -17,7 +17,7 @@ export const authService = {
     const useCookie = env.VITE_AUTH_REFRESH === 'cookie';
     await privateApi.post(
       endpoints.auth.logout,
-      useCookie ? undefined : { refresh },
+      useCookie ? undefined : { refreshToken: refresh },
       {
         authBase: true,
         silent: true,

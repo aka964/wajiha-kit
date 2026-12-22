@@ -91,7 +91,11 @@ API layer already does; breaking one is a contract change.
   language; the client shows it once. No message means the client shows its own.
 - **A file response** sets `Content-Disposition` with the file name and exposes that header to the browser
   (`Access-Control-Expose-Headers`). A failure on a file endpoint is still a problem details body, not a file.
-- **The refresh endpoint** takes no access token, and the refresh token is rotated on every use.
+- **Sign-in** answers `{ accessToken, refreshToken, user: { id, username, name }, roles, permissions }` (the token names are
+  ASP.NET Core Identity's; `expiresIn` and `tokenType` may come too). With the refresh token in an HttpOnly cookie,
+  `refreshToken` is left out of every body.
+- **The refresh endpoint** takes `{ refreshToken }` and no access token, answers `{ accessToken, refreshToken }`, and
+  rotates the refresh token on every use. Sign-out takes `{ refreshToken }` and revokes it.
 - **Cross-origin:** the allowed origins are listed by name, never `*` with credentials, and `X-Correlation-Id` is exposed.
 
 ## Before an endpoint is done

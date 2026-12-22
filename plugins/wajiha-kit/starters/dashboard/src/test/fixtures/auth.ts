@@ -39,9 +39,9 @@ export function makeLoginResponse(
   overrides: Partial<LoginResponse> = {},
 ): LoginResponse {
   return {
-    access: makeJwt(),
-    refresh: 'refresh-token',
-    userId: 'user-1',
+    accessToken: makeJwt(),
+    refreshToken: 'refresh-token',
+    user: { id: 'user-1' },
     tenantId: TEST_TENANT_ID,
     roles: ['SUPERADMIN'],
     permissions: ['employee:read'],
@@ -51,8 +51,8 @@ export function makeLoginResponse(
 
 export function makeRefreshResponse(): RefreshResponse {
   return {
-    access: makeJwt(),
-    refresh: 'refresh-token',
+    accessToken: makeJwt(),
+    refreshToken: 'refresh-token',
   };
 }
 

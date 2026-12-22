@@ -40,11 +40,11 @@ describe('useLogin', () => {
       });
     });
     expect(useAuthStore.getState()).toMatchObject({
-      accessToken: response.access,
-      refreshToken: response.refresh,
+      accessToken: response.accessToken,
+      refreshToken: response.refreshToken,
       tenantId: response.tenantId,
       user: {
-        id: response.userId,
+        id: response.user?.id,
         username: 'admin',
       },
     });
@@ -71,7 +71,7 @@ describe('useLogin', () => {
     expect(usePermissionStore.getState().permissions).toEqual([]);
   });
 
-  it('signs in from a body that has only access, refresh and permissions', async () => {
+  it('signs in from a body that has only accessToken, refreshToken and permissions', async () => {
     const access = makeJwt({
       sub: 'user-1',
       tenant_id: 'tenant-7',
@@ -80,8 +80,8 @@ describe('useLogin', () => {
     server.use(
       http.post(authApi(endpoints.auth.login), () =>
         HttpResponse.json({
-          access,
-          refresh: 'refresh-token',
+          accessToken: access,
+          refreshToken: 'refresh-token',
           permissions: ['employee:read'],
         }),
       ),

@@ -110,10 +110,10 @@ export class MockApi {
       if (body.username === 'admin' && body.password === 'secret') {
         await route.fulfill({
           json: {
-            /* The real auth service sends only these three fields; the user,
-               tenant and roles live inside the access token. */
-            access: makeJwt(),
-            refresh: 'refresh-token',
+            /* A backend may send only these three fields; the user,
+               tenant and roles then come from the access token. */
+            accessToken: makeJwt(),
+            refreshToken: 'refresh-token',
             permissions: DEFAULT_PERMISSIONS,
           },
         });
@@ -132,7 +132,7 @@ export class MockApi {
     await this.page.route(authUrl(endpoints.auth.refresh), (route) =>
       route.fulfill({
         status: 200,
-        json: { access: makeJwt(), refresh: 'refresh-token' },
+        json: { accessToken: makeJwt(), refreshToken: 'refresh-token' },
       }),
     );
     await this.page.route(authUrl(endpoints.auth.logout), (route) =>

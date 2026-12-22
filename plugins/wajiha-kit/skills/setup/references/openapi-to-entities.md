@@ -56,13 +56,21 @@ Every page gets its row in `PERMISSIONS.md` (dashboard).
   If the spec differs, change that one type and the shared conversion (`to*ListQuery` in the entity services, `src/mocks/core.ts` helpers) first, then build the entities.
 - Errors: validation as `422` with `errors: { field: [..] }` (problem+json) lands under the input (`src/api/error/field-errors.ts`). A different error body: adapt
   that parser once.
-- Auth: login, refresh and logout paths go in `endpoints.auth` of `src/constants/api.ts` (dashboard) or `features/admin/api/endpoints.ts` (fullstack). The login answer the
-  foundation reads is: dashboard, a JWT access token whose claims carry `roles` and `permissions` (`src/types/auth.ts`, decoded in the session code) plus `/me`, with an
-  optional separate auth service (`VITE_AUTH_BASE_URL`); fullstack, `{ accessToken, user, roles, permissions }`. Read the `securitySchemes` and the login operation and compare:
-  dashboard login is `POST` of `{ username, password }` answered with `LoginResponse` (`src/types/auth.ts`): `access` (required, the JWT), and optional `refresh`, `userId`, `tenantId`, `roles`, `permissions`;
-  a missing optional field is read from the JWT claims `sub`, `tenant_id`, `roles`, `permissions` (`src/features/auth/login/utils/resolve-session.ts`). A backend that answers `{ accessToken }` needs the rename in one place:
-  `LoginResponse`/`RefreshResponse` in `src/types/auth.ts`, then `features/auth/login/hooks/query/use-login.ts` (`res.access`), `src/api/auth/refresh-token.ts`, `src/mocks/handlers/auth.ts`, and the tests that build a login response.
-  Permissions must come from the token, the login body or `/me`; if the backend has none of them, say it in the summary. When the spec is the draft the kit wrote (section 6), write its login in the foundation's shape instead, so nothing needs adapting.
+- Auth: login, refresh and logout paths go in `endpoints.auth` of `src/constants/api.ts` (dashboard) or `features/admin/api/endpoints.ts` (fullstack).
+  Both foundations read one sign-in answer: `POST` of `{ username, password }` answered with
+  `{ accessToken, refreshToken?, user?: { id, username?, name? }, tenantId?, roles?, permissions? }` (the token names are ASP.NET Core
+  Identity's; `expiresIn` and `tokenType` may come too and are ignored). The refresh call sends `{ refreshToken }` and gets
+  `{ accessToken, refreshToken? }`; logout sends `{ refreshToken }`. In cookie mode no refresh token travels in a body.
+  - Dashboard (`src/types/auth.ts`): only `accessToken` is required; a missing `user.id`, `tenantId`, `roles` or `permissions` is read
+    from the JWT claims `sub`, `tenant_id`, `roles`, `permissions` (`src/features/auth/login/utils/resolve-session.ts`), and the name from `/me`.
+    It refreshes on a 401 (`src/api/auth/refresh-token.ts`), with an optional separate auth service (`VITE_AUTH_BASE_URL`).
+  - Fullstack admin (`features/admin/types/api.ts`): `accessToken`, `user`, `roles` and `permissions` are required; it has no refresh,
+    a 401 ends the session.
+  Read the `securitySchemes` and the login operation and compare. A backend with other names (`access`/`refresh`, snake_case
+  `access_token`, a flat `userId`) is adapted in one place: `LoginResponse`/`RefreshResponse` in `src/types/auth.ts` and the zod schema in
+  `src/services/token.service.ts` (dashboard), or `features/admin/types/api.ts` (fullstack); then the mocks and the tests that build a login
+  response. Permissions must come from the token, the login body or `/me`; if the backend has none of them, say it in the summary. When
+  the spec is the draft the kit wrote (section 6), write its login in the foundations' shape, so nothing needs adapting.
   Adapt `src/api/auth/` and the permission store (dashboard) or `features/admin/store/auth-store.ts` (fullstack) when the backend differs.
 
 ## 5. Connect it
@@ -80,6 +88,6 @@ Every page gets its row in `PERMISSIONS.md` (dashboard).
 ## 6. No OpenAPI
 
 Ask "does it need sign-in?" and, only if the description did not say, "what are the main things it manages?" (orders, customers, products...).
-Write a draft `docs/api/openapi.json` (OpenAPI 3.0, `info.title` ending in `(draft, written by the kit)`) with a login operation when sign-in is needed (dashboard: `POST` `{ username, password }` answered with `{ access, refresh, userId, tenantId, roles, permissions }`, as in section 4)
+Write a draft `docs/api/openapi.json` (OpenAPI 3.0, `info.title` ending in `(draft, written by the kit)`) with a login operation when sign-in is needed (`POST` `{ username, password }` answered with `{ accessToken, refreshToken, user: { id, username, name }, roles, permissions }`, as in section 4)
 and a list/create/update/delete set per entity with the fields the description implies, then build from it exactly as above. Say in the summary that the shape is
 a guess: when the real file arrives, replace `docs/api/openapi.json` and ask Claude to update the entities from it.

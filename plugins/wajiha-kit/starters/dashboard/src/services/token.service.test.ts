@@ -7,7 +7,7 @@ import { authApi } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 
 describe('tokenService.refresh', () => {
-  it('posts { refresh } to the auth base and resolves to the new token pair', async () => {
+  it('posts { refreshToken } to the auth base and resolves to the new token pair', async () => {
     const response = makeRefreshResponse();
     let receivedBody: unknown;
     let receivedUrl = '';
@@ -24,7 +24,7 @@ describe('tokenService.refresh', () => {
     const result = await tokenService.refresh('some-refresh-token');
 
     expect(receivedUrl).toBe(authApi(endpoints.auth.refresh));
-    expect(receivedBody).toEqual({ refresh: 'some-refresh-token' });
+    expect(receivedBody).toEqual({ refreshToken: 'some-refresh-token' });
     expect(receivedAuthorization).toBeNull();
     expect(result).toEqual(response);
   });

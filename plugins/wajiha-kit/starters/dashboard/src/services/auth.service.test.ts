@@ -6,7 +6,7 @@ import { authApi } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 
 describe('authService.logout', () => {
-  it('posts { refresh } to the auth base with the explicit Bearer token', async () => {
+  it('posts { refreshToken } to the auth base with the explicit Bearer token', async () => {
     let receivedUrl = '';
     let receivedBody: unknown;
     let receivedAuthorization: string | null = null;
@@ -23,7 +23,7 @@ describe('authService.logout', () => {
 
     expect(receivedUrl).toBe(authApi(endpoints.auth.logout));
     expect(receivedAuthorization).toBe('Bearer access-token');
-    expect(receivedBody).toEqual({ refresh: 'refresh-token' });
+    expect(receivedBody).toEqual({ refreshToken: 'refresh-token' });
   });
 });
 
@@ -42,7 +42,7 @@ describe('authService.logout without an explicit token', () => {
     await authService.logout('refresh-token');
 
     expect(receivedAuthorization).toBeNull();
-    expect(receivedBody).toEqual({ refresh: 'refresh-token' });
+    expect(receivedBody).toEqual({ refreshToken: 'refresh-token' });
   });
 });
 

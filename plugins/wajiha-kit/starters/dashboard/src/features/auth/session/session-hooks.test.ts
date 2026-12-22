@@ -80,8 +80,8 @@ describe('installSessionHooks', () => {
       http.post(authApi(endpoints.auth.refresh), () => {
         refreshCalls += 1;
         return HttpResponse.json({
-          access: makeJwt({ roles: [], permissions: ['supplier:read'] }),
-          refresh: 'rotated',
+          accessToken: makeJwt({ roles: [], permissions: ['supplier:read'] }),
+          refreshToken: 'rotated',
         });
       }),
     );

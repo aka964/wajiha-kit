@@ -49,9 +49,9 @@ export const authHandlers = [
     const body = await readJson<Partial<LoginPayload>>(request);
     currentUsername = body.username?.trim() || 'admin';
     const response: LoginResponse = {
-      access: makeJwt(),
-      refresh: `mock-refresh-${newId()}`,
-      userId: ME_USER_ID,
+      accessToken: makeJwt(),
+      refreshToken: `mock-refresh-${newId()}`,
+      user: { id: ME_USER_ID, username: currentUsername },
       tenantId: TENANT_ID,
       roles: ROLES,
       permissions: ALL_PERMISSIONS,
@@ -61,8 +61,8 @@ export const authHandlers = [
 
   http.post(authApi(endpoints.auth.refresh), async () => {
     const response: RefreshResponse = {
-      access: makeJwt(),
-      refresh: `mock-refresh-${newId()}`,
+      accessToken: makeJwt(),
+      refreshToken: `mock-refresh-${newId()}`,
     };
     return ok(response);
   }),

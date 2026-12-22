@@ -110,15 +110,15 @@ async function doRefresh(
       if (useAuthStore.getState().sessionId !== sessionId) {
         return UNAVAILABLE;
       }
-      applyTokens(tokens.access, tokens.refresh ?? null);
+      applyTokens(tokens.accessToken, tokens.refreshToken ?? null);
       postSessionMessage({
         type: 'refreshed',
-        access: tokens.access,
+        access: tokens.accessToken,
         refresh: useAuthStore.getState().refreshToken,
         previousRefresh: usedRefresh,
-        userId: decodeJwt(tokens.access)?.sub ?? null,
+        userId: decodeJwt(tokens.accessToken)?.sub ?? null,
       });
-      return { status: 'ok', token: tokens.access };
+      return { status: 'ok', token: tokens.accessToken };
     } catch (error) {
       return classifyFailure(error);
     }

@@ -2,6 +2,10 @@
 
 export type LoginRequest = { username: string; password: string };
 
+/**
+ * The sign-in answer both foundations read. The dashboard also reads an optional `refreshToken`; this admin has no
+ * refresh (a 401 ends the session), so it ignores one if the backend sends it.
+ */
 export type LoginResponse = {
   accessToken: string;
   user: { id: string; username: string; name: string };

@@ -19,8 +19,8 @@ export function useLogin() {
       };
       setSession({
         user,
-        accessToken: res.access,
-        refreshToken: res.refresh ?? null,
+        accessToken: res.accessToken,
+        refreshToken: res.refreshToken ?? null,
         tenantId: session.tenantId,
       });
       usePermissionStore.getState().setPermissions({

@@ -9,14 +9,14 @@ export interface ResolvedSession {
 }
 
 /**
- * The login body may carry only `access`, `refresh` and `permissions`; the
+ * The login body may carry only `accessToken`, `refreshToken` and `permissions`; the
  * user id, tenant and roles are always inside the access token. Read the
  * token first and fall back to the body, so either response shape works.
  */
 export function resolveLoginSession(res: LoginResponse): ResolvedSession {
-  const claims = decodeJwt(res.access);
+  const claims = decodeJwt(res.accessToken);
   return {
-    userId: res.userId ?? claims?.sub ?? '',
+    userId: res.user?.id ?? claims?.sub ?? '',
     tenantId: res.tenantId ?? claims?.tenant_id ?? null,
     roles: res.roles ?? claims?.roles ?? [],
     permissions: res.permissions ?? claims?.permissions ?? [],

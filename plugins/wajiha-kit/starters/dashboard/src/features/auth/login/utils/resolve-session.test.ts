@@ -12,8 +12,8 @@ describe('resolveLoginSession', () => {
 
     expect(
       resolveLoginSession({
-        access,
-        refresh: 'r',
+        accessToken: access,
+        refreshToken: 'r',
         permissions: ['employee:read'],
       }),
     ).toEqual({
@@ -29,9 +29,9 @@ describe('resolveLoginSession', () => {
 
     expect(
       resolveLoginSession({
-        access,
-        refresh: 'r',
-        userId: 'from-body',
+        accessToken: access,
+        refreshToken: 'r',
+        user: { id: 'from-body' },
         tenantId: 'tenant-body',
         roles: ['BODY_ROLE'],
         permissions: ['a:read'],
@@ -44,7 +44,9 @@ describe('resolveLoginSession', () => {
   });
 
   it('falls back to empty values for an undecodable token with a bare body', () => {
-    expect(resolveLoginSession({ access: 'not-a-jwt', refresh: 'r' })).toEqual({
+    expect(
+      resolveLoginSession({ accessToken: 'not-a-jwt', refreshToken: 'r' }),
+    ).toEqual({
       userId: '',
       tenantId: null,
       roles: [],
@@ -55,8 +57,9 @@ describe('resolveLoginSession', () => {
   it('falls back to the token permissions when the body omits them', () => {
     const access = makeJwt({ permissions: ['item:read'] });
 
-    expect(resolveLoginSession({ access, refresh: 'r' }).permissions).toEqual([
-      'item:read',
-    ]);
+    expect(
+      resolveLoginSession({ accessToken: access, refreshToken: 'r' })
+        .permissions,
+    ).toEqual(['item:read']);
   });
 });

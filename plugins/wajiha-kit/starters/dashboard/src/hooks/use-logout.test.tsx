@@ -72,7 +72,7 @@ describe('useLogout', () => {
     });
 
     await waitFor(() => {
-      expect(receivedBody).toEqual({ refresh: 'refresh-token' });
+      expect(receivedBody).toEqual({ refreshToken: 'refresh-token' });
     });
     expect(receivedAuthorization).toBe(`Bearer ${accessToken}`);
   });

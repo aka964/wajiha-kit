@@ -53,8 +53,8 @@ describe('privateApi', () => {
       }),
       http.post(authApi(endpoints.auth.refresh), () =>
         HttpResponse.json({
-          access: makeJwt({ jti: 'refreshed-token' }),
-          refresh: 'refreshed-refresh-token',
+          accessToken: makeJwt({ jti: 'refreshed-token' }),
+          refreshToken: 'refreshed-refresh-token',
         }),
       ),
     );
@@ -96,8 +96,8 @@ describe('privateApi', () => {
       http.post(authApi(endpoints.auth.refresh), () => {
         refreshCalls += 1;
         return HttpResponse.json({
-          access: makeJwt({ jti: 'should-not-be-called' }),
-          refresh: 'should-not-be-called',
+          accessToken: makeJwt({ jti: 'should-not-be-called' }),
+          refreshToken: 'should-not-be-called',
         });
       }),
     );
@@ -157,7 +157,7 @@ describe('privateApi', () => {
       ),
       http.post(authApi(endpoints.auth.refresh), () => {
         refreshCalls += 1;
-        return HttpResponse.json({ access: 'x', refresh: 'y' });
+        return HttpResponse.json({ accessToken: 'x', refreshToken: 'y' });
       }),
     );
 
@@ -261,8 +261,8 @@ describe('privateApi', () => {
       http.post(authApi(endpoints.auth.refresh), () => {
         refreshCalls += 1;
         return HttpResponse.json({
-          access: makeJwt({ jti: 'fresh' }),
-          refresh: 'fresh-refresh',
+          accessToken: makeJwt({ jti: 'fresh' }),
+          refreshToken: 'fresh-refresh',
         });
       }),
     );

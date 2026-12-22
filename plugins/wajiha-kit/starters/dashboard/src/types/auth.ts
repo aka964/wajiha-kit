@@ -3,12 +3,17 @@ export interface LoginPayload {
   password: string;
 }
 
+/**
+ * The sign-in answer every kit foundation reads (the fullstack admin reads the same names):
+ * `{ accessToken, refreshToken?, user?, tenantId?, roles?, permissions? }`. The token names are those of
+ * ASP.NET Core Identity's bearer token response; `expiresIn` and `tokenType` may come too and are ignored.
+ */
 export interface LoginResponse {
-  access: string;
+  accessToken: string;
   /** Absent when the backend keeps the refresh token in an HttpOnly cookie. */
-  refresh?: string;
-  /** Optional: when absent, read from the access token (`sub`). */
-  userId?: string;
+  refreshToken?: string;
+  /** Optional: when absent, the id is read from the access token (`sub`). */
+  user?: { id: string; username?: string; name?: string };
   /** Optional: when absent, read from the access token (`tenant_id`). */
   tenantId?: string;
   /** Optional: when absent, read from the access token (`roles`). */
@@ -17,9 +22,9 @@ export interface LoginResponse {
 }
 
 export interface RefreshResponse {
-  access: string;
+  accessToken: string;
   /** Absent when the backend keeps the refresh token in an HttpOnly cookie. */
-  refresh?: string;
+  refreshToken?: string;
 }
 
 export interface ChangePasswordPayload {

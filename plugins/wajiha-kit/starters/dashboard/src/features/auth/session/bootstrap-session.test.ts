@@ -72,7 +72,10 @@ describe('bootstrapSession', () => {
     server.use(
       http.post(authApi(endpoints.auth.refresh), () => {
         calls += 1;
-        return HttpResponse.json({ access, refresh: 'rotated' });
+        return HttpResponse.json({
+          accessToken: access,
+          refreshToken: 'rotated',
+        });
       }),
     );
 
@@ -94,7 +97,7 @@ describe('bootstrapSession', () => {
     let meCalls = 0;
     server.use(
       http.post(authApi(endpoints.auth.refresh), () =>
-        HttpResponse.json({ access, refresh: 'rotated' }),
+        HttpResponse.json({ accessToken: access, refreshToken: 'rotated' }),
       ),
       http.get(api(endpoints.auth.me), () => {
         meCalls += 1;
@@ -122,7 +125,7 @@ describe('bootstrapSession', () => {
     server.use(
       http.post(authApi(endpoints.auth.refresh), () => {
         calls += 1;
-        return HttpResponse.json({ access: makeJwt(), refresh: 'x' });
+        return HttpResponse.json({ accessToken: makeJwt(), refreshToken: 'x' });
       }),
     );
 
@@ -176,7 +179,7 @@ describe('bootstrapSession', () => {
     signIn();
     server.use(
       http.post(authApi(endpoints.auth.refresh), () =>
-        HttpResponse.json({ access: makeJwt(), refresh: 'rotated' }),
+        HttpResponse.json({ accessToken: makeJwt(), refreshToken: 'rotated' }),
       ),
     );
     await bootstrapSession();

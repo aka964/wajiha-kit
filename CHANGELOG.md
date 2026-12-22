@@ -3,6 +3,19 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.20.0
+One sign-in shape in every foundation, so one backend serves the dashboard and the fullstack admin.
+
+- **The dashboard reads the fullstack admin's names.** Sign-in answers `{ accessToken, refreshToken?, user?: { id, username?, name? },
+  tenantId?, roles?, permissions? }`; refresh sends `{ refreshToken }` and gets `{ accessToken, refreshToken? }`; logout sends
+  `{ refreshToken }`. It was `access`, `refresh` and a flat `userId`. The token names are those of ASP.NET Core Identity's bearer
+  token response, so a .NET backend needs no mapping. What the dashboard reads from the JWT when a field is missing is unchanged.
+- The fullstack admin already read these names; it still has no refresh (a 401 ends the session) and ignores a `refreshToken`.
+- The `api` profile's `http-contract.md` names the sign-in, refresh and sign-out bodies among what the kit's frontend relies on.
+- `openapi-to-entities.md` describes the one shape and where to adapt another (`access`/`refresh`, `access_token`, a flat `userId`).
+  The `dashboard-clinic` and `dashboard-gym` setup-eval specs keep `access`: they now exercise that adaptation (not re-run).
+- Proven in a Linux sandbox: typecheck, lint, the boundary probe, format, 1401 unit tests, 18 isolated, the build. Not run: the e2e.
+
 ## 1.19.0
 A backend beside the frontend: the `api` profile, hooks that work on a stack that is not a web one, and one list shape in every foundation.
 

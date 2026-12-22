@@ -59,8 +59,8 @@ describe('refreshAccessToken', () => {
       http.post(authApi(endpoints.auth.refresh), () => {
         calls += 1;
         return HttpResponse.json({
-          access: newAccessToken,
-          refresh: 'new-refresh-token',
+          accessToken: newAccessToken,
+          refreshToken: 'new-refresh-token',
         });
       }),
     );
@@ -91,7 +91,7 @@ describe('refreshAccessToken', () => {
     expect(decodeJwt(access)?.permissions).toBeUndefined();
     server.use(
       http.post(authApi(endpoints.auth.refresh), () =>
-        HttpResponse.json({ access, refresh: 'rotated' }),
+        HttpResponse.json({ accessToken: access, refreshToken: 'rotated' }),
       ),
     );
 
@@ -111,7 +111,10 @@ describe('refreshAccessToken', () => {
     const newAccessToken = makeJwt({ tenant_id: 'tenant-9' });
     server.use(
       http.post(authApi(endpoints.auth.refresh), () =>
-        HttpResponse.json({ access: newAccessToken, refresh: 'rotated' }),
+        HttpResponse.json({
+          accessToken: newAccessToken,
+          refreshToken: 'rotated',
+        }),
       ),
     );
 
@@ -126,7 +129,7 @@ describe('refreshAccessToken', () => {
     expect(decodeJwt(access)?.tenant_id).toBeUndefined();
     server.use(
       http.post(authApi(endpoints.auth.refresh), () =>
-        HttpResponse.json({ access, refresh: 'rotated' }),
+        HttpResponse.json({ accessToken: access, refreshToken: 'rotated' }),
       ),
     );
 
@@ -142,7 +145,7 @@ describe('refreshAccessToken', () => {
     server.use(
       http.post(authApi(endpoints.auth.refresh), () => {
         calls += 1;
-        return HttpResponse.json({ access: makeJwt(), refresh: 'x' });
+        return HttpResponse.json({ accessToken: makeJwt(), refreshToken: 'x' });
       }),
     );
 
@@ -168,8 +171,8 @@ describe('refreshAccessToken', () => {
           resolvers.push(resolve);
         });
         return HttpResponse.json({
-          access: calls === 1 ? makeJwt() : newerAccess,
-          refresh: `refresh-${calls}`,
+          accessToken: calls === 1 ? makeJwt() : newerAccess,
+          refreshToken: `refresh-${calls}`,
         });
       }),
     );
@@ -251,7 +254,7 @@ describe('refreshAccessToken', () => {
     server.use(
       http.post(authApi(endpoints.auth.refresh), () => {
         calls += 1;
-        return HttpResponse.json({ access: makeJwt(), refresh: 'x' });
+        return HttpResponse.json({ accessToken: makeJwt(), refreshToken: 'x' });
       }),
     );
 
@@ -270,8 +273,8 @@ describe('refreshAccessToken', () => {
           resolveRefresh = resolve;
         });
         return HttpResponse.json({
-          access: makeJwt(),
-          refresh: 'refresh-that-arrives-too-late',
+          accessToken: makeJwt(),
+          refreshToken: 'refresh-that-arrives-too-late',
         });
       }),
     );
@@ -297,11 +300,11 @@ describe('refreshAccessToken', () => {
           resolveRefresh = resolve;
         });
         return HttpResponse.json({
-          access: makeJwt({
+          accessToken: makeJwt({
             roles: ['USER_A_ROLE'],
             permissions: ['user-a:read'],
           }),
-          refresh: 'user-a-refresh-too-late',
+          refreshToken: 'user-a-refresh-too-late',
         });
       }),
     );
@@ -349,7 +352,10 @@ describe('refresh across tabs', () => {
     server.use(
       http.post(authApi(endpoints.auth.refresh), () => {
         calls += 1;
-        return HttpResponse.json({ access: makeJwt(), refresh: 'mine' });
+        return HttpResponse.json({
+          accessToken: makeJwt(),
+          refreshToken: 'mine',
+        });
       }),
     );
     const fromOtherTab = makeJwt({ jti: 'other-tab' });
@@ -403,7 +409,7 @@ describe('refresh across tabs', () => {
     const access = makeJwt({ sub: 'user-1' });
     server.use(
       http.post(authApi(endpoints.auth.refresh), () =>
-        HttpResponse.json({ access, refresh: 'rotated' }),
+        HttpResponse.json({ accessToken: access, refreshToken: 'rotated' }),
       ),
     );
 
@@ -437,7 +443,7 @@ describe('cookie mode', () => {
       http.post(authApi(endpoints.auth.refresh), async ({ request }) => {
         body = await request.text();
         credentials = request.credentials;
-        return HttpResponse.json({ access });
+        return HttpResponse.json({ accessToken: access });
       }),
     );
 
