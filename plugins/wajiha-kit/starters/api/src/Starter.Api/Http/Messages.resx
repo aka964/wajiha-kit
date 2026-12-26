@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="VALIDATION_FAILED" xml:space="preserve"><value>Some values are not valid.</value></data>
+  <data name="UNAUTHENTICATED" xml:space="preserve"><value>Sign in to continue.</value></data>
+  <data name="FORBIDDEN" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="NOT_FOUND" xml:space="preserve"><value>This does not exist.</value></data>
+  <data name="METHOD_NOT_ALLOWED" xml:space="preserve"><value>This action is not available here.</value></data>
+  <data name="UNSUPPORTED_MEDIA_TYPE" xml:space="preserve"><value>Send the request as JSON.</value></data>
+  <data name="PAYLOAD_TOO_LARGE" xml:space="preserve"><value>The request is too large.</value></data>
+  <data name="TOO_MANY_REQUESTS" xml:space="preserve"><value>Too many attempts. Wait a minute and try again.</value></data>
+  <data name="STALE_VERSION" xml:space="preserve"><value>Someone changed this record since you opened it. Reload it and try again.</value></data>
+  <data name="UNEXPECTED" xml:space="preserve"><value>Something went wrong on our side. Try again later.</value></data>
+  <data name="INVALID_CREDENTIALS" xml:space="preserve"><value>Wrong user name or password, or too many attempts. Try again in a few minutes.</value></data>
+  <data name="INVALID_REFRESH_TOKEN" xml:space="preserve"><value>Your session has ended. Sign in again.</value></data>
+  <data name="WRONG_CURRENT_PASSWORD" xml:space="preserve"><value>The current password is not right.</value></data>
+  <data name="SUPPLIER_NOT_FOUND" xml:space="preserve"><value>Supplier not found.</value></data>
+  <data name="SUPPLIER_CODE_TAKEN" xml:space="preserve"><value>This supplier code is already used.</value></data>
+  <data name="Required" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>Must be at most {1} characters.</value></data>
+  <data name="LengthBetween" xml:space="preserve"><value>Must be from {2} to {1} characters.</value></data>
+  <data name="OutOfRange" xml:space="preserve"><value>Must be from {1} to {2}.</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>This value is not valid.</value></data>
+</root>

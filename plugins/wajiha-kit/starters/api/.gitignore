@@ -1,0 +1,13 @@
+bin/
+obj/
+TestResults/
+.vs/
+.idea/
+*.user
+.env
+.env.*
+!.env.example
+appsettings.Production.json
+secrets.json
+.claude/state/
+.claude/settings.local.json

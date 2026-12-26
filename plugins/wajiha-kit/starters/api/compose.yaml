@@ -1,0 +1,19 @@
+# The local database. `docker compose up -d` starts it, `docker compose down -v` deletes it with its data.
+# The password is for this machine only; it matches appsettings.Development.json.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: starter
+      POSTGRES_USER: starter
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U starter -d starter"]
+      interval: 2s
+      retries: 20
+volumes:
+  db:

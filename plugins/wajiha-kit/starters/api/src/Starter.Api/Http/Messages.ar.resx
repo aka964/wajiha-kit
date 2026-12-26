@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="VALIDATION_FAILED" xml:space="preserve"><value>بعض القيم غير صحيحة.</value></data>
+  <data name="UNAUTHENTICATED" xml:space="preserve"><value>سجّل الدخول للمتابعة.</value></data>
+  <data name="FORBIDDEN" xml:space="preserve"><value>ليس لديك صلاحية للقيام بهذا الإجراء.</value></data>
+  <data name="NOT_FOUND" xml:space="preserve"><value>هذا العنصر غير موجود.</value></data>
+  <data name="METHOD_NOT_ALLOWED" xml:space="preserve"><value>هذا الإجراء غير متاح هنا.</value></data>
+  <data name="UNSUPPORTED_MEDIA_TYPE" xml:space="preserve"><value>أرسل الطلب بصيغة JSON.</value></data>
+  <data name="PAYLOAD_TOO_LARGE" xml:space="preserve"><value>حجم الطلب أكبر من المسموح.</value></data>
+  <data name="TOO_MANY_REQUESTS" xml:space="preserve"><value>محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.</value></data>
+  <data name="STALE_VERSION" xml:space="preserve"><value>تغيّر هذا السجل منذ أن فتحته. أعد تحميله ثم حاول مجدداً.</value></data>
+  <data name="UNEXPECTED" xml:space="preserve"><value>حدث خطأ من جهتنا. حاول مرة أخرى لاحقاً.</value></data>
+  <data name="INVALID_CREDENTIALS" xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة، أو المحاولات كثيرة. أعد المحاولة بعد دقائق.</value></data>
+  <data name="INVALID_REFRESH_TOKEN" xml:space="preserve"><value>انتهت جلستك. سجّل الدخول من جديد.</value></data>
+  <data name="WRONG_CURRENT_PASSWORD" xml:space="preserve"><value>كلمة المرور الحالية غير صحيحة.</value></data>
+  <data name="SUPPLIER_NOT_FOUND" xml:space="preserve"><value>المورد غير موجود.</value></data>
+  <data name="SUPPLIER_CODE_TAKEN" xml:space="preserve"><value>رمز المورد مستخدم مسبقاً.</value></data>
+  <data name="Required" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>يجب ألا يتجاوز {1} حرفاً.</value></data>
+  <data name="LengthBetween" xml:space="preserve"><value>يجب أن يكون بين {2} و{1} حرفاً.</value></data>
+  <data name="OutOfRange" xml:space="preserve"><value>يجب أن يكون بين {1} و{2}.</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>أدخل بريداً إلكترونياً صحيحاً.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>هذه القيمة غير صحيحة.</value></data>
+</root>

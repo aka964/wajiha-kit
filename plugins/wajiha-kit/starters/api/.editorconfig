@@ -1,0 +1,38 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,csproj,props,slnx,yaml,yml,resx,md}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = true:silent
+csharp_style_var_when_type_is_apparent = true:silent
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_diagnostic.IDE0005.severity = none
+# Exceptions here carry a stable code, not only a message.
+dotnet_diagnostic.CA1032.severity = none
+# The log calls of a small service do not need source-generated delegates.
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true
+
+[tests/**/*.cs]
+# Test names read as sentences: Method_Condition_Result.
+dotnet_diagnostic.CA1707.severity = none
+# xunit groups tests by "collections".
+dotnet_diagnostic.CA1711.severity = none
