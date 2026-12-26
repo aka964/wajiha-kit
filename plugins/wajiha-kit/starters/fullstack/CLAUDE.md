@@ -93,7 +93,7 @@ a page with a detail route nests it (`news/pages/article/`). Admin entities are 
 Copy `src/features/admin/suppliers/` to `<entity>/` and rename (about 19 new files for a customers page: the folder has 17,
 with 2 locale files and 5 test files, plus the route and `mocks/<entity>.ts`; 10 existing files change). Then: types in
 `types/api.ts`, paths in `api/endpoints.ts`, keys in `api/query-keys.ts`, permissions in `constants/permissions.ts`
-(a group with `read`, `write` and `delete`: `crudHandlers` and the nav test assume all three), a route file
+(a group with `read`, `create`, `update` and `delete`: `crudHandlers` and the nav test assume all four), a route file
 `src/routes/$locale_/admin/_shell/<entity>.tsx` (copy `suppliers.tsx`), one line in `layout/nav-config.ts` plus the
 `admin.nav<Entity>` label in `features/admin/locales/{ar,en}.json`. The mock API: sample rows in `mocks/seed.ts`
 (write `seed<Entity>(index)` like `seedSupplier` and build the list with `Array.from`; lint rejects
@@ -107,7 +107,7 @@ order and the traps is in `STRUCTURE.md`.
 Traps: a word swap does not translate the Arabic text (`مورد`, `الموردين` in `locales/ar.json`) nor the seed code
 `SUP-` and the id prefix `sup` in `mocks/<entity>.ts`: search for them by hand. The copy has list, create, edit and
 delete; for fewer operations remove the matching pieces (a `delete` step touches the service, the queries file, the page
-hook, `index.tsx`, the row actions, the locale keys and the tests) but keep the three-permission group. The overview page and
+hook, `index.tsx`, the row actions, the locale keys and the tests) but keep the four-permission group. The overview page and
 its `Overview` type (`overview/`, its own `prefetch.ts`) count suppliers only: a new entity does not appear there until
 you edit `types/api.ts`, the mock's overview handler and the page. The copied page tests assume 23 sample rows
 (a third page, `SUP-021` becomes `CUS-021`): seed at least 23, or change those numbers.

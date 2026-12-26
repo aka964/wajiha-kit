@@ -25,13 +25,13 @@ export type CrudConfig<Row extends { id: string; updatedAt: string }, Body> = {
   };
   /** The live list in the mock database (db.ts). A getter: resetMockDb() replaces the array. */
   rows: () => Row[];
-  /** The resource's permissions (constants/permissions.ts): reading, writing, deleting. */
-  permissions: { read: Permission; write: Permission; delete: Permission };
+  /** The resource's permissions (constants/permissions.ts). */
+  permissions: { read: Permission; create: Permission; update: Permission; delete: Permission };
   /** New ids are `<idPrefix>-<number>`. */
   idPrefix: string;
   /** The text fields ?q= searches in. */
   searchFields: (row: Row) => (string | null)[];
-  /** Turns ?status=active|inactive on. Leave out when the resource has no such state. */
+  /** Turns ?isActive=true|false on. Leave out when the resource has no such state. */
   isActive?: (row: Row) => boolean;
   /** A 400 message when the body is not acceptable, in both languages. */
   invalid: (body: Partial<Body>) => Message | undefined;
@@ -66,7 +66,7 @@ export function crudHandlers<Row extends { id: string; updatedAt: string }, Body
       }
       const url = new URL(request.url);
       const query = normalize(url.searchParams.get('q') ?? '');
-      const status = url.searchParams.get('status');
+      const wanted = url.searchParams.get('isActive');
       const pageSize = intParam(url, 'pageSize', 10, 100);
       const { isActive } = config;
       const rows = config
@@ -79,10 +79,10 @@ export function crudHandlers<Row extends { id: string; updatedAt: string }, Body
               .some((value) => value !== null && normalize(value).includes(query)),
         )
         .filter((row) => {
-          if (isActive === undefined || (status !== 'active' && status !== 'inactive')) {
+          if (isActive === undefined || (wanted !== 'true' && wanted !== 'false')) {
             return true;
           }
-          return status === 'active' ? isActive(row) : !isActive(row);
+          return isActive(row) === (wanted === 'true');
         })
         .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       const page = intParam(url, 'page', 1, Number.MAX_SAFE_INTEGER);
@@ -96,7 +96,7 @@ export function crudHandlers<Row extends { id: string; updatedAt: string }, Body
     }),
 
     http.post(api(config.endpoints.create), async ({ request }) => {
-      const refused = await denied(request, permissions.write);
+      const refused = await denied(request, permissions.create);
       if (refused !== undefined) {
         return refused;
       }
@@ -120,7 +120,7 @@ export function crudHandlers<Row extends { id: string; updatedAt: string }, Body
     }),
 
     http.put(api(config.endpoints.update(':id')), async ({ params, request }) => {
-      const refused = await denied(request, permissions.write);
+      const refused = await denied(request, permissions.update);
       if (refused !== undefined) {
         return refused;
       }

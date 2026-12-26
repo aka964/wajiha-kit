@@ -11,7 +11,7 @@ import { getSupplierRowActions } from './supplier-actions';
 type ColumnArgs = {
   t: TFunction;
   locale: Locale;
-  canWrite: boolean;
+  canUpdate: boolean;
   canDelete: boolean;
   onEdit: (row: Supplier) => void;
   onDelete: (row: Supplier) => void;
@@ -22,7 +22,7 @@ const text = (value: string | null) => value?.trim() || '—';
 export function getSupplierColumns({
   t,
   locale,
-  canWrite,
+  canUpdate,
   canDelete,
   onEdit,
   onDelete,
@@ -83,14 +83,14 @@ export function getSupplierColumns({
       },
     },
   ];
-  if (canWrite || canDelete) {
+  if (canUpdate || canDelete) {
     columns.push({
       id: 'actions',
       header: <span className="sr-only">{t('ui.actions')}</span>,
       align: 'end',
       cell: (row) => (
         <DataTableRowActions
-          actions={getSupplierRowActions({ t, row, canWrite, canDelete, onEdit, onDelete })}
+          actions={getSupplierRowActions({ t, row, canUpdate, canDelete, onEdit, onDelete })}
         />
       ),
     });

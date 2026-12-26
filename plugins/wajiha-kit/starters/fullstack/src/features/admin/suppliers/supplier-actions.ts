@@ -40,7 +40,7 @@ export function toSupplierPayload(values: SupplierValues): SupplierRequest {
 type RowActionArgs = {
   t: TFunction;
   row: Supplier;
-  canWrite: boolean;
+  canUpdate: boolean;
   canDelete: boolean;
   onEdit: (row: Supplier) => void;
   onDelete: (row: Supplier) => void;
@@ -50,13 +50,13 @@ type RowActionArgs = {
 export function getSupplierRowActions({
   t,
   row,
-  canWrite,
+  canUpdate,
   canDelete,
   onEdit,
   onDelete,
 }: RowActionArgs): RowAction[] {
   const actions: RowAction[] = [];
-  if (canWrite) {
+  if (canUpdate) {
     actions.push({
       id: 'edit',
       label: t('suppliers.edit'),

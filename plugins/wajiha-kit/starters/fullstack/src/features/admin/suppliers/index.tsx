@@ -27,12 +27,12 @@ export function SuppliersPage(props: SuppliersPageProps) {
       getSupplierColumns({
         t,
         locale,
-        canWrite: page.canWrite,
+        canUpdate: page.canUpdate,
         canDelete: page.canDelete,
         onEdit: dialog.openEdit,
         onDelete: deleteDialog.request,
       }),
-    [t, locale, page.canWrite, page.canDelete, dialog.openEdit, deleteDialog.request],
+    [t, locale, page.canUpdate, page.canDelete, dialog.openEdit, deleteDialog.request],
   );
 
   return (
@@ -42,7 +42,7 @@ export function SuppliersPage(props: SuppliersPageProps) {
           <h1 className="page-title">{t('suppliers.title')}</h1>
           <p className="page-subtitle">{t('suppliers.subtitle')}</p>
         </div>
-        <Can permission={PERMS.supplier.write}>
+        <Can permission={PERMS.supplier.create}>
           <Button type="button" onClick={dialog.openCreate}>
             <Plus className="size-4" />
             {t('suppliers.create')}

@@ -35,7 +35,7 @@ export type SuppliersPageProps = {
 /** Everything the suppliers page does; index.tsx only lays it out. */
 export function useSuppliersPage({ search, onSearchChange }: SuppliersPageProps) {
   const { t } = useTranslation();
-  const canWrite = useCan(PERMS.supplier.write);
+  const canUpdate = useCan(PERMS.supplier.update);
   const canDelete = useCan(PERMS.supplier.delete);
   const page = search.page ?? 1;
 
@@ -171,7 +171,7 @@ export function useSuppliersPage({ search, onSearchChange }: SuppliersPageProps)
   };
 
   return {
-    canWrite,
+    canUpdate,
     canDelete,
     rows: query.data?.items ?? [],
     isLoading: query.isLoading,

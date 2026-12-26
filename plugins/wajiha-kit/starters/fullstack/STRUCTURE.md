@@ -131,7 +131,8 @@ fullstack/
 - `features/site` لا يستورد من `features/admin`، والعكس.
 - `components` و `shared` و `style` و `config` لا تستورد من أي `features` أو `routes`.
 - إذا احتاج الجزءان نفس الشيء، انقله إلى `components` (إذا كان واجهة) أو `shared` (إذا لم يكن).
-- `axios` يُستورد فقط داخل `features/admin/api`، وطبقة الـAPI لا تستورد واجهة ولا راوتر. وعميل الـAPI (`api/client`) والعناوين (`api/endpoints`) لا يستوردهما إلا `api/` وملفات `<x>.service.ts`: الصفحات والـhooks والمكونات تمر على الخدمة (مثل `auth/logout.service.ts` و`settings/settings.service.ts`).
+- `axios` يُستورد فقط داخل `features/admin/api`، وطبقة الـAPI لا تستورد واجهة ولا راوتر.
+ وعميل الـAPI (`api/client`) والعناوين (`api/endpoints`) لا يستوردهما إلا `api/` وملفات `<x>.service.ts`: الصفحات والـhooks والمكونات تمر على الخدمة (مثل `auth/logout.service.ts` و`settings/settings.service.ts`).
 - لا يستورد `mocks/` ولا `src/test/` إلا الاختبارات (و`mocks/start-mocks.ts` عبر `import()` في الراوت). الموقع لا يستورد TanStack Query ولا MSW. `components/` لا يستورد `shared/server`. والـfeatures لا تستورد ملفات `routes/`.
 - ملفات `routes/` و`router.tsx` و`start.ts` لا تستورد الإدارة استيراداً ثابتاً (ملفات الإدارة نفسها `routes/$locale_/admin*` مستثناة لأن خصائصها المقسومة تبقيها خارج الملف الرئيسي، و`check:bundle` يثبت ذلك).
 - القاعدة تمنع الكتابتين: `@/features/admin/...` والمسار النسبي `../../../admin/...` بأي عمق.
@@ -201,7 +202,7 @@ src/style/
 
 - كل الصلاحيات في `features/admin/constants/permissions.ts` بشكل `supplier:read`.
 - الصفحة تُحمى في ملف الراوت: `requirePermission(locale, PERMS.supplier.read)`. بدونها يذهب المستخدم لصفحة "لا صلاحية".
-- الزر يُخفى بـ`<Can permission={PERMS.supplier.write}>`، أو `useCan(...)` في الكود.
+- الزر يُخفى بـ`<Can permission={PERMS.supplier.create}>`، أو `useCan(...)` في الكود.
 - الدور `admin` يمر من كل الفحوص. الإخفاء في الواجهة مجاملة فقط: **الباكند هو من يقرر**، والـAPI الوهمي يفعل ذلك أيضاً (`403`).
 - رد `403` على طلب تغيير يظهر رسالة خطأ (toast) بنص الباكند ويبقى الحوار مفتوحاً. و`403` على قائمة يعرض "لا صلاحية" بدل زر إعادة المحاولة.
 - ثلاثة أماكن تقول الشيء نفسه ويجب أن تتطابق: حارس الراوت، و`permission` في عنصر القائمة (`layout/nav-config.ts`)، والأزرار. صفحة تظهر في القائمة بلا حارس في ملف الراوت تُفتح لأي مستخدم بالرابط. اختبار `layout/nav-permissions.dom.test.ts` يشغّل شجرة الراوتات الحقيقية: لكل عنصر في القائمة ولكل نوع مستخدم يتأكد أن القائمة تعرض العنصر تماماً حين يسمح الحارس، فإن اختلف الاثنان يفشل الاختبار.
@@ -223,7 +224,7 @@ src/style/
 
 1. **الشكل**: أضف `Customer` و `CustomerRequest` في `features/admin/types/api.ts`.
 2. **العناوين والمفاتيح**: `customers` في `api/endpoints.ts`، و `qk.customers` في `api/query-keys.ts`.
-3. **الصلاحيات**: `customer: { read, write, delete }` في `constants/permissions.ts`. (مستخدم `viewer` الوهمي يأخذ كل صلاحيات `:read` تلقائياً.)
+3. **الصلاحيات**: `customer: { read, create, update, delete }` في `constants/permissions.ts`. (مستخدم `viewer` الوهمي يأخذ كل صلاحيات `:read` تلقائياً.)
 4. **الميزة**: انسخ `features/admin/suppliers/` إلى `customers/` (فيها `customers.service.ts` للطلبات، و`use-customer-queries.ts` مع `queryOptions`، و`prefetch.ts` يبدأ جلب القائمة مع تحميل الصفحة) وبدّل الكلمات في كل الملفات وأسمائها (`Supplier`←`Customer`، `suppliers`←`customers`، `SUP-`←`CUS-`). ثم ابحث يدوياً عن الكلمات التي لا يبدّلها استبدال الإنجليزية: النص العربي في `locales/ar.json` (`مورد`، `الموردين`...). ثم عدّل الحقول: `validations.ts`، `customer-columns.tsx`، `customer-form-dialog.tsx`، `locales/ar.json` و `en.json` (مجموعة `customers`، واسم المجموعة لا يتكرر في أي ملف لغة آخر). ملفات اللغة تُلتقط بمجلدها: لا تسجيل في أي مكان.
 5. **الصفحة**: انسخ `src/routes/$locale_/admin/_shell/suppliers.tsx` إلى `customers.tsx` وبدّل الكلمات (فيه `validateSearch` لحالة الجدول في الرابط، و`requirePermission`، و`head: adminHead('customers.title')`، و`loader` يستورد `prefetch.ts` بـ`import()` فلا يدخل الملف الرئيسي).
 6. **القائمة**: سطر في `features/admin/layout/nav-config.ts`، ومفتاح العنوان `admin.navCustomers` في `features/admin/locales/ar.json` و `en.json`. حقل `to` يُفحص مقابل الراوتات الفعلية: لا يُقبل قبل الخطوة 8.
@@ -232,7 +233,7 @@ src/style/
 9. **الاختبارات**: انسخ `validations.test.ts` و `index.test.tsx` من الموردين (تعمل بعد تبديل الكلمات والخطوة 7؛ فيها حالات خطأ الحقل تحت الإدخال، وخطأ بلا حقل كـtoast، وأخطاء Spring)، وأضف حالة في `e2e/ui/admin.spec.ts`. اختبارات الصفحة المنسوخة تفترض 23 صفاً في عينة الـAPI الوهمي (صفحة ثالثة، و`SUP-021` تصير `CUS-021`): اجعل العينة 23 صفاً على الأقل أو غيّر هذه الأرقام. اختبار `nav-permissions` يلتقط العنصر الجديد من `ADMIN_NAV` وحده.
 10. شغّل `npm run fmt` (التبديل والنسخ يتركان تنسيقاً ناقصاً)، ثم `npm run check`، ثم `npm run build:proof && npm run check:bundle`، ثم `npm run test:e2e`.
 
-عدد الملفات: 19 ملفاً جديداً (مجلد الميزة 17 منها ملفا لغة و5 ملفات اختبار، والراوت، و`mocks/customers.ts`) وتعديل 10 ملفات موجودة (`types/api.ts`، `endpoints.ts`، `query-keys.ts`، `permissions.ts`، `nav-config.ts`، `locales/ar.json` و `en.json`، `seed.ts`، `db.ts`، `handlers.ts`)، والباقي يتولد. النسخة تحمل القائمة والإضافة والتعديل والحذف معاً؛ لعمليات أقل احذف القطع المعنية (الحذف مثلاً يمس الخدمة وملف الاستعلامات و`use-<x>-page` و`index.tsx` وأفعال الصف ومفاتيح اللغة والاختبارات) لكن أبقِ مجموعة الصلاحيات الثلاث (`read` و`write` و`delete`): `crudHandlers` واختبار القائمة يفترضانها. صفحة النظرة العامة ونوع `Overview` تعدّان الموردين فقط (`overview/` وله `prefetch.ts` خاص): كيان جديد لا يظهر فيها قبل تعديل `types/api.ts` ومعالج النظرة في الـAPI الوهمي والصفحة. كان التعديل 12 ملفاً مع فخاخ (اتحاد أنواع القائمة، تسجيل النصوص)؛ الآن النوع يُشتق من الراوتات والنصوص تُلتقط بالمجلد.
+عدد الملفات: 19 ملفاً جديداً (مجلد الميزة 17 منها ملفا لغة و5 ملفات اختبار، والراوت، و`mocks/customers.ts`) وتعديل 10 ملفات موجودة (`types/api.ts`، `endpoints.ts`، `query-keys.ts`، `permissions.ts`، `nav-config.ts`، `locales/ar.json` و `en.json`، `seed.ts`، `db.ts`، `handlers.ts`)، والباقي يتولد. النسخة تحمل القائمة والإضافة والتعديل والحذف معاً؛ لعمليات أقل احذف القطع المعنية (الحذف مثلاً يمس الخدمة وملف الاستعلامات و`use-<x>-page` و`index.tsx` وأفعال الصف ومفاتيح اللغة والاختبارات) لكن أبقِ مجموعة الصلاحيات الأربع (`read` و`create` و`update` و`delete`): `crudHandlers` واختبار القائمة يفترضانها. صفحة النظرة العامة ونوع `Overview` تعدّان الموردين فقط (`overview/` وله `prefetch.ts` خاص): كيان جديد لا يظهر فيها قبل تعديل `types/api.ts` ومعالج النظرة في الـAPI الوهمي والصفحة. كان التعديل 12 ملفاً مع فخاخ (اتحاد أنواع القائمة، تسجيل النصوص)؛ الآن النوع يُشتق من الراوتات والنصوص تُلتقط بالمجلد.
 
 حالة الجدول (البحث، الفلتر، رقم الصفحة) في الرابط: `?q=...&status=inactive&page=2`. يمكن مشاركته وتحديثه وزر الرجوع يعمل. صفحة بعد الأخيرة (رابط مكتوب بيد، أو حذف آخر صف في آخر صفحة) تنقل المستخدم إلى آخر صفحة. الـ`loader` في ملف الراوت لا يجلب ولا ينتظر: يبدأ الطلب فقط (`prefetchQuery` بلا await) عند فتح الصفحة وعند تمرير المؤشر على الرابط، والصفحة تظهر فوراً بحالات التحميل والخطأ والفراغ الخاصة بها وتجد الطلب شغّالاً. QueryClient الإدارة واحد (`getAdminQueryClient()`): لم يوضع في `router.tsx` لأن ذلك الملف في الملف الرئيسي العام وأضاف 4.6 KB لكل صفحة، ولم يوضع في سياق الراوت لأن TanStack Start يفحص ما يعيده `beforeLoad` على أنه قابل للتسلسل.
 

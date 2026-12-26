@@ -47,7 +47,7 @@ describe('authService.logout without an explicit token', () => {
 });
 
 describe('authService.changePassword', () => {
-  it('posts current_password and new_password to the auth base', async () => {
+  it('posts currentPassword and newPassword to the auth base', async () => {
     let receivedUrl = '';
     let receivedBody: unknown;
     server.use(
@@ -59,14 +59,14 @@ describe('authService.changePassword', () => {
     );
 
     await authService.changePassword({
-      current_password: 'old-secret',
-      new_password: 'new-secret',
+      currentPassword: 'old-secret',
+      newPassword: 'new-secret',
     });
 
     expect(receivedUrl).toBe(authApi(endpoints.auth.changePassword));
     expect(receivedBody).toEqual({
-      current_password: 'old-secret',
-      new_password: 'new-secret',
+      currentPassword: 'old-secret',
+      newPassword: 'new-secret',
     });
   });
 });

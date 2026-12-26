@@ -21,11 +21,11 @@ function makeSupplier(overrides: Partial<Supplier> = {}): Supplier {
   };
 }
 
-function actionIds(canWrite: boolean, canDelete: boolean): string[] {
+function actionIds(canUpdate: boolean, canDelete: boolean): string[] {
   return getSupplierRowActions({
     t,
     row: makeSupplier(),
-    canWrite,
+    canUpdate,
     canDelete,
     onEdit: vi.fn(),
     onDelete: vi.fn(),
@@ -46,7 +46,7 @@ describe('supplier row actions', () => {
     const [, remove] = getSupplierRowActions({
       t,
       row,
-      canWrite: true,
+      canUpdate: true,
       canDelete: true,
       onEdit: vi.fn(),
       onDelete,

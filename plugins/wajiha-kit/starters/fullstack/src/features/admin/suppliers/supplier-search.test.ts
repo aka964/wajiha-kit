@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { parseSuppliersSearch } from './supplier-search';
+import { parseSuppliersSearch, suppliersListParams } from './supplier-search';
+
+describe('suppliersListParams', () => {
+  it("sends the status as the backend's isActive", () => {
+    expect(suppliersListParams({ status: 'active' }).isActive).toBe(true);
+    expect(suppliersListParams({ status: 'inactive' }).isActive).toBe(false);
+    expect(suppliersListParams({}).isActive).toBeUndefined();
+  });
+});
 
 describe('parseSuppliersSearch', () => {
   it('keeps a search, a known status and a page after the first', () => {

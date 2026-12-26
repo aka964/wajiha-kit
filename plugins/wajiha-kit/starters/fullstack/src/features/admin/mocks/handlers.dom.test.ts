@@ -28,7 +28,7 @@ describe('mock API', () => {
     // Every read permission and nothing else, so a resource added later does not break this test.
     expect(viewer.permissions).toContain(PERMS.supplier.read);
     expect(viewer.permissions).toEqual(ALL_PERMISSIONS.filter((item) => item.endsWith(':read')));
-    expect(viewer.permissions).not.toContain(PERMS.supplier.write);
+    expect(viewer.permissions).not.toContain(PERMS.supplier.create);
   });
 
   it('refuses data without a session', async () => {
@@ -43,8 +43,9 @@ describe('mock API', () => {
     expect(page2.items).toHaveLength(10);
 
     const inactive = (await (
-      await fetch(api('/suppliers?status=inactive'), { headers: auth })
+      await fetch(api('/suppliers?isActive=false'), { headers: auth })
     ).json()) as Page<Supplier>;
+    expect(inactive.total).toBeGreaterThan(0);
     expect(inactive.items.every((row) => !row.isActive)).toBe(true);
 
     const found = (await (

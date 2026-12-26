@@ -14,9 +14,9 @@ describe('<Can>', () => {
   });
 
   it('renders children when the permission is held', () => {
-    grant([PERMS.supplier.write]);
+    grant([PERMS.supplier.create]);
     render(
-      <Can permission={PERMS.supplier.write}>
+      <Can permission={PERMS.supplier.create}>
         <span>add supplier</span>
       </Can>,
     );
@@ -26,7 +26,7 @@ describe('<Can>', () => {
   it('renders the fallback when the permission is missing', () => {
     grant([PERMS.supplier.read]);
     render(
-      <Can permission={PERMS.supplier.write} fallback={<span>read only</span>}>
+      <Can permission={PERMS.supplier.create} fallback={<span>read only</span>}>
         <span>add supplier</span>
       </Can>,
     );
@@ -36,7 +36,7 @@ describe('<Can>', () => {
 
   it('renders nothing by default when denied', () => {
     render(
-      <Can permission={PERMS.supplier.write}>
+      <Can permission={PERMS.supplier.create}>
         <span>add supplier</span>
       </Can>,
     );
@@ -46,7 +46,7 @@ describe('<Can>', () => {
   it('anyOf passes with one of several permissions', () => {
     grant([PERMS.supplier.delete]);
     render(
-      <Can anyOf={[PERMS.supplier.write, PERMS.supplier.delete]}>
+      <Can anyOf={[PERMS.supplier.create, PERMS.supplier.delete]}>
         <span>manage</span>
       </Can>,
     );

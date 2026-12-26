@@ -1,4 +1,4 @@
-import type { SupplierListParams, SupplierStatus } from '../types/api';
+import type { SupplierListParams } from '../types/api';
 
 /**
  * The list state that lives in the URL (?q=&status=&page=), so a filtered page can be shared, reloaded
@@ -6,7 +6,7 @@ import type { SupplierListParams, SupplierStatus } from '../types/api';
  */
 export type SuppliersSearch = {
   q?: string;
-  status?: SupplierStatus;
+  status?: 'active' | 'inactive';
   /** 1-based, like the URL a person reads. */
   page?: number;
 };
@@ -32,7 +32,7 @@ export function parseSuppliersSearch(raw: Record<string, unknown>): SuppliersSea
 export function suppliersListParams(search: SuppliersSearch): SupplierListParams {
   return {
     q: search.q,
-    status: search.status,
+    isActive: search.status === undefined ? undefined : search.status === 'active',
     page: search.page ?? 1,
     pageSize: SUPPLIERS_PAGE_SIZE,
   };

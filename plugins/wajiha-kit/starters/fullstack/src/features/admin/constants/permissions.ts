@@ -11,7 +11,8 @@
 export const PERMS = {
   supplier: {
     read: 'supplier:read',
-    write: 'supplier:write',
+    create: 'supplier:create',
+    update: 'supplier:update',
     delete: 'supplier:delete',
   },
 } as const;

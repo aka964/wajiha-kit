@@ -91,7 +91,7 @@ const NOT_ALLOWED: Message = {
  * The check every protected endpoint starts with: no valid session is 401, a missing permission is 403.
  * Returns the error response to send, or undefined when the request may go on.
  *
- *   const refused = await denied(request, PERMS.supplier.write);
+ *   const refused = await denied(request, PERMS.supplier.update);
  *   if (refused !== undefined) { return refused; }
  */
 export async function denied(

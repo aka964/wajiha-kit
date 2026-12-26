@@ -38,12 +38,10 @@ export type SupplierRequest = {
   isActive: boolean;
 };
 
-export type SupplierStatus = 'active' | 'inactive';
-
 /** Query string of GET /suppliers. `page` starts at 1. */
 export type SupplierListParams = {
   q?: string;
-  status?: SupplierStatus;
+  isActive?: boolean;
   page: number;
   pageSize: number;
 };

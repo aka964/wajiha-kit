@@ -6,7 +6,7 @@ export async function fetchSuppliers(params: SupplierListParams): Promise<Page<S
   const { data } = await privateApi.get<Page<Supplier>>(endpoints.suppliers.list, {
     params: {
       q: params.q === undefined || params.q === '' ? undefined : params.q,
-      status: params.status,
+      isActive: params.isActive,
       page: params.page,
       pageSize: params.pageSize,
     },

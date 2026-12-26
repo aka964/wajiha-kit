@@ -11,7 +11,7 @@ paths:
 
 # Sessions and permissions
 
-- Permissions are `<resource>:<action>` strings in `constants/permissions.ts` (`PERMS.supplier.write`), mirrored from
+- Permissions are `<resource>:<action>` strings in `constants/permissions.ts` (`PERMS.supplier.create`), mirrored from
   the backend. The `admin` role (`SUPER_ROLE`) passes every check. Roles and permissions arrive in the login response.
 - Hiding is cosmetic; the BACKEND decides (the mock API does too: 403). Three places say the same thing and must
   match: the route guard (`requirePermission(locale, PERMS.x.read)` in the route's `beforeLoad`), the nav item

@@ -39,7 +39,7 @@ describe('route prefetch', () => {
   it('turns a list state into the same request the page makes (page 1 when the URL has none)', () => {
     expect(suppliersListParams({})).toEqual({
       q: undefined,
-      status: undefined,
+      isActive: undefined,
       page: 1,
       pageSize: 10,
     });
