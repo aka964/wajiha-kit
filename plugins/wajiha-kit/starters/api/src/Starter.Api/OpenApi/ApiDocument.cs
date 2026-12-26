@@ -45,6 +45,7 @@ public static class ApiDocument
         options.AddOperationTransformer(DescribeOperationAsync);
         options.AddSchemaTransformer((schema, context, _) =>
         {
+            schema.Description = SameOnEverySystem(schema.Description);
             if (context.JsonPropertyInfo?.AttributeProvider is { } property)
             {
                 DescribeProperty(schema, property.GetCustomAttributes(inherit: true));
@@ -53,6 +54,12 @@ public static class ApiDocument
             return Task.CompletedTask;
         });
     });
+
+    /// <summary>
+    /// A comment of several lines comes out with the line ending of the machine that built it. The document is committed, so
+    /// Windows and Linux must write the same one.
+    /// </summary>
+    private static string? SameOnEverySystem(string? text) => text?.ReplaceLineEndings("\n");
 
     /// <summary>Says in the schema what the attributes of a property mean and the framework leaves out.</summary>
     private static void DescribeProperty(OpenApiSchema schema, object[] attributes)
@@ -87,6 +94,8 @@ public static class ApiDocument
         var metadata = context.Description.ActionDescriptor.EndpointMetadata;
         var failures = metadata.OfType<FailsWithAttribute>().ToList();
         operation.Responses ??= [];
+        operation.Summary = SameOnEverySystem(operation.Summary);
+        operation.Description = SameOnEverySystem(operation.Description);
         DescribeRequest(operation, context);
 
         if (operation.Parameters is { Count: > 0 } || operation.RequestBody is not null)

@@ -3,6 +3,14 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.21.1
+- **The backend foundation builds on a machine with more than one NuGet feed.** Central package versions with two feeds is `NU1507`, and warnings are
+  errors, so the restore stopped. The project now has its own `nuget.config` (nuget.org only). A vulnerability warning
+  (`NU1901` to `NU1904`) no longer stops the build; it is still shown.
+- **Its OpenAPI document is the same on Windows and Linux.** A description of several lines carried the line ending of the machine that built it, so
+  the drift test failed on Windows.
+- Checked on Windows with Docker Desktop: the 79 integration tests on a PostgreSQL 17 container.
+
 ## 1.21.0
 A backend foundation, so setup can build the backend, the frontend, or both.
 
