@@ -3,6 +3,25 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.21.0
+A backend foundation, so setup can build the backend, the frontend, or both.
+
+- **`starters/api`**: ASP.NET Core on .NET 10, EF Core, PostgreSQL, in four layers with a test that keeps them apart. Sign-in, rotating
+  refresh tokens (in the body or in an HttpOnly cookie), permissions by role, `suppliers` as the reference entity, one error body with a
+  stable `code` and messages in Arabic and English, `ETag` and `If-Match`, and `docs/api/openapi.json` generated from the code
+  with a test that fails when the two differ. `scripts/rename.sh` gives it the project's name.
+- **Setup asks "should I build the backend too?"** when there is no OpenAPI link, and offers a backend alone. With a frontend the result is two
+  projects, `api/` and `web/`, and the frontend is built from the backend's own document (`references/backend-foundation.md`).
+- **The fullstack foundation builds again.** Two files its code imports had never been committed (`features/site/i18n/page-text.ts`,
+  `features/site/layout/use-idle-prefetch.ts`), so a fresh copy failed its typecheck. They follow the website foundation's.
+- **The fullstack admin uses the same names as the dashboard:** the status filter is sent as `isActive=true|false` (it was `status=active`), and the
+  permissions are `supplier:create` and `supplier:update` (they were one `supplier:write`). The page's own URL keeps `?status=`.
+- **Dashboard:** the password change sends `currentPassword` and `newPassword` (they were snake_case, alone in the whole contract).
+- `kit-detect-stack.sh` finds the framework when it is written in `Directory.Build.props`.
+- Checked: the backend's 92 tests on PostgreSQL 16; the dashboard and the fullstack admin run in Chromium against it (sign-in, refresh, list, sort, page,
+  filter, add, a taken code under its field, edit, delete, a read-only user); the fullstack check (543 unit tests), build and e2e (395 passed, 24 skipped by design). Not run: the integration tests through a container, and a whole
+  `/wajiha-kit:setup` session with the new path.
+
 ## 1.20.0
 One sign-in shape in every foundation, so one backend serves the dashboard and the fullstack admin.
 

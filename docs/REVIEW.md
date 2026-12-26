@@ -29,6 +29,7 @@ Sizes are tracked files and lines at `v1.17.2`. "Look for" is where a review pay
 | --- | --- | --- | --- |
 | `plugins/wajiha-kit/starters/dashboard/` | 751 / 77k | The dashboard foundation (Vite SPA) | Folder rules (`STRUCTURE.md`), the reference entity `src/features/dashboard/suppliers/`, tokens in `src/style/tokens/`, lint boundaries (`npm run lint:probe`) |
 | `plugins/wajiha-kit/starters/fullstack/` | 388 / 32k | Site + admin in one TanStack Start app | That no admin code reaches a public page (`check:boundaries`, `build:proof`, `check:maps`), session handling in the admin |
+| `plugins/wajiha-kit/starters/api/` | added in 1.21.0 | The backend foundation (ASP.NET Core, PostgreSQL) | `src/Starter.Api/Http/` (the one error body), `Auth/` (refresh token rotation), `tests/Starter.IntegrationTests/` (the contract as tests) |
 | `plugins/wajiha-kit/starters/website/` | 192 / 16k | The public site foundation (TanStack Start SSR) | `src/start.ts` (CSRF, canonical redirect, headers), SEO in `src/shared/lib/seo/`, the bundle budget |
 | `plugins/wajiha-kit/skills/` | 189 / 101k | 32 skills | Your own skills first: `setup` (the biggest: `SKILL.md` + `references/`), `dash-*`, `web-*`, `create-*`. About 95k lines are two bundled third-party skills, `ui-ux-pro-max` (data tables) and `playwright-best-practices`: check them for licence (`THIRD_PARTY_NOTICES.md`), not line by line |
 | `plugins/wajiha-kit/scripts/` | 34 / 12k | The hooks and their helpers | `guard-bash.sh` (the shell guard, the largest), `guard-paths.sh`, `stop-gate.sh`, `post-edit.sh`, `lib.sh`; `test-hooks.sh` is the suite |
@@ -49,6 +50,7 @@ Sizes are tracked files and lines at `v1.17.2`. "Look for" is where a review pay
 | --- | --- | --- |
 | New-project path | `plugins/wajiha-kit/skills/setup/references/new-project-flow.md` | Five questions: what to build, "tell me about your project" (one free answer), design, the OpenAPI link or file, languages. Then a summary and "shall I start?". The name is proposed from the second answer. |
 | Three foundations | `plugins/wajiha-kit/starters/{dashboard,website,fullstack}/` | Real projects, not templates: each has its own `CLAUDE.md`, `.claude/rules/`, `STRUCTURE.md`, tests and checks. Setup copies one and replaces the demo content. Stack and tooling are fixed; the content is the user's. |
+| Backend foundation | `plugins/wajiha-kit/starters/api/`, `skills/setup/references/backend-foundation.md` | A .NET API that serves the shapes the frontends read. Setup copies it alone, or as `api/` beside a frontend in `web/`. |
 | Foundation facts | `skills/setup/references/foundations.md` | Per foundation: what to copy, the demo paths to delete, the demo words, ports, the config it writes. |
 | OpenAPI → screens | `skills/setup/references/openapi-to-entities.md` | Reads the spec (file or link), builds an entity per resource: list, form, detail, mocks, permissions. |
 | Design intake | `skills/setup/references/design-intake.md` | Figma link, images, or a site the user likes → the foundation's colour and font tokens. |

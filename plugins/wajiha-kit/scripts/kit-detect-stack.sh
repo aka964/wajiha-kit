@@ -31,6 +31,9 @@ $(tr -d '\r' <"$PROJECT/$file")"
   if printf '%s' "$all" | grep -q 'Include="Microsoft.EntityFrameworkCore'; then data="EF Core"
   elif printf '%s' "$all" | grep -q 'Include="Dapper"'; then data="Dapper"; fi
   runtime="$(printf '%s' "$all" | sed -n 's#.*<TargetFrameworks\{0,1\}>\([^<;]*\).*#\1#p' | head -n 1)"
+  # One framework for every project is often written once, in Directory.Build.props.
+  [ -z "$runtime" ] && [ -f "$PROJECT/Directory.Build.props" ] &&
+    runtime="$(tr -d '\r' <"$PROJECT/Directory.Build.props" | sed -n 's#.*<TargetFrameworks\{0,1\}>\([^<;]*\).*#\1#p' | head -n 1)"
   # The top folders that hold a project (src, tests): the gate watches those. A project in the root leaves the list
   # empty, and the hooks then watch the source types wherever they are.
   src_json="$(printf '%s\n' "$projects" | awk -F/ 'NF > 2 { print $1 }' | sort -u | jq -R . | jq -s 'map(select(. != ""))')"

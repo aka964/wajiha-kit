@@ -23,18 +23,19 @@ Skills, agents, hooks and MCP servers already come from the plugin; nothing of t
 
 ## New project
 
-*New project* in a folder with no `package.json` does not use the template flow below: the kit builds the project from one of three verified foundations
-in `${CLAUDE_PLUGIN_ROOT}/starters/` (`dashboard`, `website`, `fullstack`). Stack, structure and tooling are fixed; the content (pages, entities, copy,
-languages, colours, name) is generated from the user's answers. Read `${CLAUDE_SKILL_DIR}/references/new-project-flow.md` and follow it; it points to the other three:
+*New project* in a folder with no `package.json` does not use the template flow below: the kit builds the project from its verified foundations
+in `${CLAUDE_PLUGIN_ROOT}/starters/`: three frontends (`dashboard`, `website`, `fullstack`) and a backend (`api`), alone or side by side. Stack, structure and tooling are fixed; the content (pages, entities, copy,
+languages, colours, name) is generated from the user's answers. Read `${CLAUDE_SKILL_DIR}/references/new-project-flow.md` and follow it; it points to the others:
 
 | File | What it holds |
 | ---- | ------------- |
 | `references/new-project-flow.md` | the five questions, the summary and go-ahead, the build steps in order, the checks, the final report |
 | `references/foundations.md` | what each foundation is, how to copy it, where its demo content lives, the values for `wajiha-kit.json` and `settings.json` |
 | `references/openapi-to-entities.md` | `docs/api/openapi.json` (file, URL, YAML), entities, permissions, auth and mock data from it |
+| `references/backend-foundation.md` | the backend foundation: when it is offered, how to copy and name it, its config, and how a frontend is built beside it |
 | `references/design-intake.md` | Figma, images, a style picture or a site link, the logo: where each lands in the tokens |
 
-The questions are the same for everyone, in plain words and in the user's language: (1) dashboard, website or both in one project, (2) "tell me about your
+The questions are the same for everyone, in plain words and in the user's language: (1) what to build: a dashboard, a website, both in one project, or a backend; and whether a dashboard gets its own backend, (2) "tell me about your
 project" (one free answer), (3) design, (4) the OpenAPI link or file, (5) Arabic, English or both. Dashboard maps to `dashboard`, website to `website`, both to
 `fullstack`. Then a plain-words summary and "shall I start?": nothing is copied before the yes. Light and dark, permissions and deployment are not asked.
 
@@ -198,8 +199,8 @@ stack uses the same profile with its values filled in by hand from the user's an
   leave `commands.allTests` out and list "no test project" in the proposal; never add one unasked.
 - **Not for this profile:** `kit-package-scripts.sh`, the i18n validator, the lint and format config files, the theme file,
   the browser tools question. The skills that build a user interface get their `Skill(...)` deny rule from the template.
-- **New project:** there is no backend foundation yet. Offer the framework's own create command (for .NET, `dotnet new`
-  with the template the user names), run it only after the user's yes, then continue with this section.
+- **New project:** `references/backend-foundation.md` (ASP.NET Core on .NET 10). For another backend stack, or when the user wants a bare
+  template, offer the framework's own create command, run it only after the user's yes, then continue with this section.
 
 ## 3. Proposal: the list the user approves
 

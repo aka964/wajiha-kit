@@ -1,6 +1,6 @@
 # Foundations: what each one is and where its demo content lives
 
-The three folders under `${CLAUDE_PLUGIN_ROOT}/starters/` are verified projects (typecheck, lint, tests and build pass).
+The three frontend folders under `${CLAUDE_PLUGIN_ROOT}/starters/` (the backend one, `api`, has its own file: `backend-foundation.md`) are verified projects (typecheck, lint, tests and build pass).
 Stack, structure and tooling are fixed. Only the content changes: pages, entities, copy, languages, colours, name.
 Every one ships its own `CLAUDE.md`, `.claude/rules/*.md` and an Arabic `STRUCTURE.md` with the recipes. Read the
 foundation's `CLAUDE.md` and `STRUCTURE.md` before editing: they are the authority; this file only maps them.

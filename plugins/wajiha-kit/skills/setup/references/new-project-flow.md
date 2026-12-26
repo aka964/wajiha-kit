@@ -19,8 +19,8 @@ Never commit, push or create a PR. Never write `.env*`, `.github/`, `deploy/` or
 Use the user's language (Arabic or English), plain words, no stack terms. One message with the five numbered questions; if only some are answered, ask the rest one at a time.
 Never ask for the project name, light/dark, permissions or deployment: the kit decides those.
 
-1. **What do you want to build?** A dashboard (admin panel), a website, or both in one project.
-   (ماذا تريد أن تبني؟ لوحة تحكم، موقع، أم الاثنين في مشروع واحد؟)
+1. **What do you want to build?** A dashboard (admin panel), a website, both in one project, or a backend (API) only.
+   (ماذا تريد أن تبني؟ لوحة تحكم، موقع، الاثنين في مشروع واحد، أم باكند (API) فقط؟)
 2. **Tell me about your project.** What does it contain, and what can people do in it? (One free answer: do not split it into parts.)
    (حدّثني عن مشروعك: ماذا يحتوي، وماذا يستطيع الناس أن يفعلوا فيه؟)
 3. **Design.** Do you have a ready design (a Figma link or images)? If not: a picture of a style you like, or a link to a site whose colours, fonts and feel you want
@@ -28,17 +28,20 @@ Never ask for the project name, light/dark, permissions or deployment: the kit d
    (هل عندك تصميم جاهز، رابط Figma أو صور؟ إن لم يكن: صورة لأسلوب يعجبك أو رابط موقع تريد أن يشبهه في الألوان والخطوط والإحساس، من دون نسخه. وإن كان عندك شعار فأرسله.)
 4. **The backend's OpenAPI / Swagger link or file**, if there is one.
    (رابط أو ملف OpenAPI / Swagger للباكند، إن وُجد.)
-   Only when there is none: "Does it need sign-in?", and, only if question 2 did not already say, "What are the main things it manages?" (orders, customers, products...).
+   Only when there is none, for a dashboard or both: "Should I build the backend too?" (هل أبني لك الباكند أيضاً؟) Yes: `backend-foundation.md`, which has
+   sign-in, so the next question is not asked. No: the screens run on demo data, and
+   "Does it need sign-in?", and, only if question 2 did not already say, "What are the main things it manages?" (orders, customers, products...).
 5. **Languages:** Arabic, English, or both?
    (اللغات: عربي، إنجليزي، أم الاثنان؟)
 
-Mapping: dashboard -> `dashboard`; website -> `website`; both -> `fullstack`. The project name is proposed from question 2: a short ASCII kebab-case slug
+Mapping: dashboard -> `dashboard`; website -> `website`; both -> `fullstack`; backend only -> `api` (`backend-foundation.md`; questions 3 to 5 are not asked);
+with "build the backend too", `api` first and then the frontend, in `api/` and `web/`. The project name is proposed from question 2: a short ASCII kebab-case slug
 (`clinic-appointments`) for `package.json`, and a display name in each shipped language.
 
 ## 2. Summary and go-ahead
 
 Say in plain words (no file names): what will be built (foundation in one phrase, the pages or entities taken from the answers, the languages), where the design comes from,
-how the backend is connected (the spec file or link, or "a draft I will write from your description"), the proposed name (editable), what the kit decides itself
+how the backend is connected (the spec file or link, the backend the kit builds, or "a draft I will write from your description"), the proposed name (editable), what the kit decides itself
 (light and dark, permissions from the spec or a simple default, deployment later), and that it will install packages and write `CLAUDE.md` and `.claude/` here.
 End with "shall I start?" and build only after a yes. Show anything the user's answers left open as the choice it will make.
 

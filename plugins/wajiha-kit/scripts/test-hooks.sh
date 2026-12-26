@@ -1064,6 +1064,11 @@ rm -rf "$DN/tests"
 OUT="$("$HOOKS/kit-detect-stack.sh" "$DN")"
 if printf '%s' "$OUT" | jq -e '(.commands | has("allTests") | not) and (.missing == ["test project"]) and (.srcDirs == ["src"])' >/dev/null; then ok; else ko "kit-detect-stack invents no test command for a .NET project without tests" "$OUT"; fi
 
+# The framework written once for every project, in Directory.Build.props.
+sed -i.bak '/TargetFramework/d' "$DN/src/Shop.Api/Shop.Api.csproj" && rm "$DN/src/Shop.Api/Shop.Api.csproj.bak"
+printf '<Project>\r\n  <PropertyGroup>\r\n    <TargetFramework>net10.0</TargetFramework>\r\n  </PropertyGroup>\r\n</Project>\r\n' >"$DN/Directory.Build.props"
+[ "$("$HOOKS/kit-detect-stack.sh" "$DN" | jq -r '.stack.runtime')" = net10.0 ] && ok || ko "kit-detect-stack reads the framework from Directory.Build.props"
+
 # A solution name with a space is quoted in the commands.
 mv "$DN/Shop.slnx" "$DN/My Shop.slnx"
 [ "$("$HOOKS/kit-detect-stack.sh" "$DN" | jq -r '.commands.typecheck')" = 'dotnet build "My Shop.slnx" --nologo -v q' ] && ok || ko "kit-detect-stack quotes a solution name with a space"

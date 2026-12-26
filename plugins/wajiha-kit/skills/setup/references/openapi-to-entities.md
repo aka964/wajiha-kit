@@ -46,7 +46,7 @@ first build, and list the rest in the final report as "not built yet, say which"
 | Nothing about permissions | the default set (below), said once in the summary as "assumed" |
 
 Permission defaults: dashboard `PERMS.<entity>` with `view` `<resource>:read`, `create` `<resource>:create`, `update` `<resource>:update`, `delete` `<resource>:delete`
-(keys in `src/constants/permissions.ts`; the `SUPERADMIN` role passes every check). Fullstack admin: `read`, `write`, `delete` as in its `permissions.ts`.
+(keys in `src/constants/permissions.ts`; the `SUPERADMIN` role passes every check). Fullstack admin: `read`, `create`, `update`, `delete` with the same strings (`permissions.ts`).
 Every page gets its row in `PERMISSIONS.md` (dashboard).
 
 ## 4. Shape differences to fix once, not per entity
@@ -75,7 +75,7 @@ Every page gets its row in `PERMISSIONS.md` (dashboard).
 
 ## 5. Connect it
 
-- Base URL: `servers[0].url` (or the host of the link the user gave). Claude cannot write `.env*` files (the kit denies it). Tell the user the exact lines:
+- Base URL: `servers[0].url` (or the host of the link the user gave; for the kit's own backend see `backend-foundation.md`). Claude cannot write `.env*` files (the kit denies it). Tell the user the exact lines:
   dashboard `.env.development.local`: `VITE_USE_MOCK="false"`, `VITE_API_BASE_URL="<url>"`, `VITE_AUTH_REFRESH="cookie"` (or `"session"` when the backend does not set an HttpOnly refresh cookie);
   production: `.env.production.local` or CI variables. Fullstack: `.env.local`: `VITE_ADMIN_API_MOCK=false`, `VITE_ADMIN_API_URL=<url>`, run `npm run dev:api`.
   Until then the project runs on the mock backend, which has the same shapes.
@@ -87,7 +87,7 @@ Every page gets its row in `PERMISSIONS.md` (dashboard).
 
 ## 6. No OpenAPI
 
-Ask "does it need sign-in?" and, only if the description did not say, "what are the main things it manages?" (orders, customers, products...).
+First: should the kit build the backend too (`new-project-flow.md`, question 4)? Then its document is the real one and this section is skipped. Otherwise ask "does it need sign-in?" and, only if the description did not say, "what are the main things it manages?" (orders, customers, products...).
 Write a draft `docs/api/openapi.json` (OpenAPI 3.0, `info.title` ending in `(draft, written by the kit)`) with a login operation when sign-in is needed (`POST` `{ username, password }` answered with `{ accessToken, refreshToken, user: { id, username, name }, roles, permissions }`, as in section 4)
 and a list/create/update/delete set per entity with the fields the description implies, then build from it exactly as above. Say in the summary that the shape is
 a guess: when the real file arrives, replace `docs/api/openapi.json` and ask Claude to update the entities from it.
