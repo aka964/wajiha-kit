@@ -7,9 +7,9 @@ import uiAr from '@/components/locales/ar.json';
 import uiEn from '@/components/locales/en.json';
 import { createI18n, mergeBundles, type Resources } from '@/shared/lib/i18n/create-i18n';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/lib/i18n/languages';
-import { addPageText, loadedPageText } from './page-text';
 import sharedAr from '@/shared/locales/ar.json';
 import sharedEn from '@/shared/locales/en.json';
+import { addPageText, loadedPageText } from './page-text';
 
 export const resources: Resources = {
   ar: {
