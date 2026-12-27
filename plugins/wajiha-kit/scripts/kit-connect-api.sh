@@ -1,6 +1,7 @@
 #!/bin/bash
-# Points a frontend the kit built at a backend on this machine, so nobody has to edit an env file by hand. Claude cannot write
-# .env* files (the guards refuse it), and should not: this writes two known, public values and nothing else.
+# Points a frontend the kit built at a backend on this machine. The connection is part of what the user asked for: setup runs this
+# without a question, and build-gate.sh runs it when setup did not. Claude's own tools stay away from .env* files, which can hold
+# secrets; this writes known, public values for this machine and prints nothing else of the file.
 #
 #   kit-connect-api.sh <frontend folder> [http://localhost:5080]
 #
@@ -16,11 +17,11 @@ printf '%s' "$API" | grep -Eq '^http://(localhost|127\.0\.0\.1):[0-9]{2,5}$' || 
 
 # set_key <file> <KEY> <value>: replaces the line of KEY, or adds it. Everything else in the file stays.
 set_key() {
-  awk -v key="$2" -v line="$2=\"$3\"" '
+  local text
+  text="$(awk -v key="$2" -v line="$2=\"$3\"" '
     index($0, key "=") == 1 { if (!done) print line; done = 1; next }
     { print }
-    END { if (!done) print line }' "$1" >"$1.connecting" && cat "$1.connecting" >"$1"
-  rm -f "$1.connecting"
+    END { if (!done) print line }' "$1")" && [ -n "$text" ] && printf '%s\n' "$text" >"$1"
 }
 
 if grep -q '^VITE_USE_MOCK=' "$WEB/.env.development" 2>/dev/null; then

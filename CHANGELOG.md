@@ -3,6 +3,14 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.23.0
+The first real run with 1.22.0 finished every part, its API and its screens, and then stopped to ask for a yes to the last step: the frontend was still on mock data.
+
+- **The connection is never a question.** The Stop hook makes it when setup did not, then sends the session back to look at each part in the browser on the real API.
+- **One yes covers the whole build of a backend with its frontend**: the connection, `git init`, the local database, the test browser, both servers. Setup says so in the summary.
+- **`kit-build-check.sh` also names a path that is written in the list of paths but that no code uses**, and a fullstack project whose admin is not connected.
+- `kit-connect-api.sh` no longer needs a second file beside the env file.
+
 ## 1.22.1
 - **`kit-build-check.sh` no longer reports a path that a helper builds.** With `byId('/v1/labs')` in `api.ts`, it said that no screen uses `/v1/labs/{id}`.
 

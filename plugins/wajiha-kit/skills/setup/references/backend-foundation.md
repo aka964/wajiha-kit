@@ -38,7 +38,11 @@ nothing to them. So for "both":
 
 1. **Before the summary**, turn the whole answer to question 2 into numbered parts, a few entities each, in the order they depend on each other. Nothing the
    user named is left out: a part that cannot be built here (it needs an account or a contract of theirs) is said in the summary, with the reason.
-   The yes to the summary covers every part. Do not ask again between parts, and do not stop to let the user look.
+   The yes to the summary covers every part. Do not ask again between parts, and do not stop to let the user look. It also covers, so say them in the summary
+   and never ask later: connecting `web/` to the API on this machine, `git init` in both, the two `.gitignore` lines, `docker compose up` for the local database,
+   the Playwright browser when none is cached, and starting both servers. An "ask" or "offer" in `new-project-flow.md` for one of these does not apply here.
+   A detail the request leaves open: take the usual choice, write it down, and name it in the report. The only questions left are for something that the user alone has
+   (an account, a contract) or that would delete or publish something; go on with the other parts meanwhile.
 2. **After the yes**, write `PLAN.md` in the folder above `api/` and `web/`:
 
    ```text
@@ -53,11 +57,13 @@ nothing to them. So for "both":
    A part is ticked when it works in the browser, never when only its API is done. A `later:` line is for a path the user agreed to leave without a
    screen, never for one there was no time for.
 3. **Copy and prepare both projects first** (steps 1 to 3 below, then steps 1 to 4 of `new-project-flow.md` in `web/`), and connect them:
-   `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-connect-api.sh" web`. It writes the two env values itself: never ask the user to edit an env file for this.
+   `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-connect-api.sh" web`. Now, before any screen. It is the kit's own way to
+   write these public localhost values, so the rule that Claude does not edit `.env*` does not stop it: run it without asking, and never hand it to the user. When it was
+   not run, the Stop hook runs it.
 4. **Then part by part, each one whole:** its entities in `api/` (steps 4 to 6), the new `openapi.json` copied to `web/docs/api/`, its screens in `web/` on the
    real API, tick it. Never start the next part in `api/` while this one has no screen. The demo pages go with the first part, the home page too.
    An operation that is not a plain create, edit or delete (approve, merge, upload, a PDF) needs its button too, on the screen where the work happens.
-5. **The end is a check, not a feeling:** `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-build-check.sh" .` compares every path of the API with what the frontend calls, and
+5. **The end is a check, not a feeling:** `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-build-check.sh" .` compares every path of the API with what the frontend's code really uses, and
    prints `complete` or what is missing. Then start both and walk through each part in a browser as `admin` and as one other role. Only then change `Status: building` to `Status: done`
    and write the report. While it says `building`, the kit's Stop hook sends the session back to what is missing.
 

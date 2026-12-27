@@ -1063,12 +1063,16 @@ if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'no screen uses /v1/patient
 build_stop true
 if [ "$CODE" -eq 0 ] && printf '%s' "$OUT" | jq -e .systemMessage >/dev/null; then ok; else ko "build-gate lets a stop with no progress through and tells the user" "exit $CODE: $OUT $ERR"; fi
 
+grep -q '^VITE_USE_MOCK="false"' "$BT/web/.env.development" && ! printf '%s' "$ERR" | grep -q 'mock data' && ok || ko "build-gate connects the frontend itself, without a question" "$ERR"
+printf 'VITE_ENV="development"\r\nVITE_API_BASE_URL="http://api.mock"\r\nVITE_USE_MOCK="true"\r\n' >"$BT/web/.env.development"
 OUT="$("$HOOKS/kit-connect-api.sh" "$BT/web")"
+[ "$(ls -A "$BT/web" | grep -c '^\.env')" = 1 ] && ok || ko "kit-connect-api leaves no second file behind" "$(ls -A "$BT/web")"
 if grep -q '^VITE_USE_MOCK="false"' "$BT/web/.env.development" && grep -q '^VITE_API_BASE_URL="http://localhost:5080"' "$BT/web/.env.development" \
   && grep -q '^VITE_ENV="development"' "$BT/web/.env.development" && [ "$(grep -c VITE_API_BASE_URL "$BT/web/.env.development")" = 1 ]; then ok; else ko "kit-connect-api points the dashboard at the local API and keeps the rest" "$OUT"; fi
 "$HOOKS/kit-connect-api.sh" "$BT/web" "https://api.example.com" >/dev/null 2>&1; CODE=$?
 [ "$CODE" -eq 64 ] && ok || ko "kit-connect-api refuses a host that is not this machine" "exit $CODE"
 
+rm -rf "$BT/web/src/features/dashboard/suppliers"
 build_stop true
 if [ "$CODE" -eq 2 ]; then ok; else ko "build-gate goes on while each stretch leaves less to do" "exit $CODE: $OUT"; fi
 printf "export const endpoints = {\n  auth: { login: 'v1/auth/login' },\n  patients: { list: '/v1/patients', detail: (id: string) => \`/v1/patients/\${id}\`, merge: (id: string) => \`/v1/patients/\${id}/merge\` },\n};\n" >"$BT/web/src/constants/api.ts"
@@ -1083,7 +1087,26 @@ OUT="$("$HOOKS/kit-build-check.sh" "$BT")"
 sed -i.bak "s/detail: byId('.v1.patients'), //" "$BT/web/src/constants/api.ts"
 OUT="$("$HOOKS/kit-build-check.sh" "$BT")"
 [ "$OUT" = 'no screen uses /v1/patients/{id}' ] && ok || ko "kit-build-check still names the id path when the helper is not called for it" "$OUT"
+printf "export const endpoints = {\r\n  auth: { login: '/v1/auth/login' },\r\n  patients: {\r\n    list: '/v1/patients',\r\n    detail: (id: string) => \`/v1/patients/\${id}\`,\r\n    merge: (id: string) => \`/v1/patients/\${id}/merge\`,\r\n  },\r\n};\r\n" >"$BT/web/src/constants/api.ts"
+mkdir -p "$BT/web/src/features/patients" "$BT/web/src/mocks"
+printf 'get(endpoints.patients.list); get(endpoints.patients.detail(id));\n' >"$BT/web/src/features/patients/service.ts"
+printf 'post(endpoints.patients.merge(id));\n' | tee "$BT/web/src/mocks/patients.ts" >"$BT/web/src/features/patients/service.test.ts"
+OUT="$("$HOOKS/kit-build-check.sh" "$BT")"
+[ "$OUT" = 'listed in api.ts but nothing uses it: endpoints.patients.merge' ] && ok || ko "kit-build-check names a listed path that only a mock or a test uses" "$OUT"
+rm -r "$BT/web/src/features/patients" "$BT/web/src/mocks"
 cp "$WORK/both-api.ts" "$BT/web/src/constants/api.ts"
+sed -i.bak 's/^VITE_USE_MOCK=.*/VITE_USE_MOCK="true"/' "$BT/web/.env.development" && rm "$BT/web/.env.development.bak"
+build_stop true
+if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'has just connected' && [ "$("$HOOKS/kit-build-check.sh" "$BT")" = complete ]; then ok; else ko "build-gate makes a missing connection and sends the session to the browser once" "exit $CODE: $ERR"; fi
+FS="$WORK/Both (b)/fs"
+mkdir -p "$FS/api/docs/api" "$FS/web/src/features/admin/api"
+printf '{"paths":{"/v1/auth/login":{}}}' >"$FS/api/docs/api/openapi.json"
+printf "export const endpoints = { auth: { login: '/auth/login' } };\n" >"$FS/web/src/features/admin/api/endpoints.ts"
+printf 'VITE_ADMIN_API_URL=/api\nVITE_ADMIN_API_MOCK=false\n' >"$FS/web/.env.example"
+printf '{}' >"$FS/web/package.json"; printf 'Status: building\n- [x] 1. All\n' >"$FS/PLAN.md"
+OUT="$("$HOOKS/kit-build-check.sh" "$FS")"
+"$HOOKS/kit-connect-api.sh" "$FS/web" >/dev/null
+if printf '%s' "$OUT" | grep -q '^web runs on mock data' && [ "$("$HOOKS/kit-build-check.sh" "$FS")" = complete ]; then ok; else ko "kit-build-check sees a fullstack admin that is not connected" "$OUT"; fi
 build_stop false
 [ "$CODE" -eq 0 ] && [ -z "$ERR" ] && ok || ko "build-gate is silent when the build is complete" "exit $CODE: $ERR"
 printf '# Plan\nStatus: done\n\n- [ ] 9. Something\n' >"$BT/PLAN.md"

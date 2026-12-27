@@ -4,7 +4,7 @@
 #   kit-build-check.sh [folder that holds api/, web/ and PLAN.md]
 #
 # Prints one line per thing that is missing and exits 1, or "complete" and exits 0. It compares files, so it cannot be talked
-# into a yes: every path of the API's own OpenAPI document must be called by the frontend, the demo pages must be gone, the
+# into a yes: every path of the API's own OpenAPI document must be in the frontend's list of paths and used by its code, the demo pages must be gone, the
 # frontend must not run on mock data, and every part of PLAN.md must be ticked.
 #
 # PLAN.md:  "- [ ] 1. Patients"  a part, ticked when it works in the browser
@@ -63,6 +63,17 @@ $(by_id <"$ENDPOINTS")"
     printf '%s\n%s\n' "$CALLED" "$LATER" | grep -Fxq -- "$plain" || miss "no screen uses $path"
   done <<<"$SPEC_PATHS"
 
+  # Written in the list is not enough: something outside the list, the mocks and the tests must use it (`endpoints.labs.detail`).
+  # A project that reads the list in another way (no `endpoints.x.y` anywhere) is left alone.
+  USED="$(grep -rhoE 'endpoints\.[A-Za-z_]+\.[A-Za-z_]+' "$WEB/src" --include='*.ts' --include='*.tsx' --exclude='*.test.*' --exclude-dir=mocks 2>/dev/null | sed 's/^endpoints\.//' | sort -u)"
+  if [ -n "$USED" ]; then
+    while IFS= read -r name; do
+      [ -n "$name" ] || continue
+      printf '%s\n' "$USED" | grep -Fxq -- "$name" || miss "listed in ${ENDPOINTS##*/} but nothing uses it: endpoints.$name"
+    done <<<"$(tr -d '\r' <"$ENDPOINTS" | awk '/^  [A-Za-z_]+: \{$/ { group = $1; sub(":", "", group); next } /^  \}/ { group = "" }
+      group != "" && /^    [A-Za-z_]+:/ { leaf = $1; sub(":.*", "", leaf); print group "." leaf }' | sort -u)"
+  fi
+
   # A demo page stays only when the user's own project has that resource.
   for demo in dashboard/warehouses dashboard/suppliers dashboard/units-of-measure dashboard/categories admin/suppliers; do
     if [ -d "$WEB/src/features/$demo" ] && ! printf '%s\n' "$SPEC_PATHS" | grep -Eq "/${demo##*/}(/|$)"; then
@@ -78,6 +89,8 @@ for file in "$WEB/.env.development" "$WEB/.env.local" "$WEB/.env.development.loc
   value="$(tr -d '\r" ' <"$file" | sed -nE 's/^VITE_(USE|ADMIN_API)_MOCK=(.*)$/\2/p' | tail -n 1)"
   [ -n "$value" ] && mock="$value"
 done
+# The fullstack's `npm run dev:api` needs its own .env.local, which a fresh copy does not have.
+if [ -f "$WEB/src/features/admin/api/endpoints.ts" ] && ! grep -Eq '^VITE_ADMIN_API_URL="?http' "$WEB/.env.local" 2>/dev/null; then mock=true; fi
 [ "$mock" = true ] && miss "web runs on mock data, not on the API: run kit-connect-api.sh"
 
 [ "$MISSING" -eq 0 ] || exit 1
