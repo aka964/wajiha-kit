@@ -1076,6 +1076,14 @@ rm -rf "$BT/web/src/features/dashboard/suppliers"
 printf '# Plan\nStatus: building\n\n- [x] 1. Patients\n- later: /v1/reports/{id} after the first month\n' >"$BT/PLAN.md"
 OUT="$("$HOOKS/kit-build-check.sh" "$BT")"; CODE=$?
 if [ "$CODE" -eq 0 ] && [ "$OUT" = complete ]; then ok; else ko "kit-build-check says complete when every path has a screen or the user's later" "exit $CODE: $OUT"; fi
+cp "$BT/web/src/constants/api.ts" "$WORK/both-api.ts"
+printf "const byId = (base: string) => (id: string) => \`\${base}/\${id}\`;\r\nexport const endpoints = {\r\n  auth: { login: '/v1/auth/login' },\r\n  patients: { list: '/v1/patients', detail: byId('/v1/patients'), merge: (id: string) => \`/v1/patients/\${id}/merge\` },\r\n};\r\n" >"$BT/web/src/constants/api.ts"
+OUT="$("$HOOKS/kit-build-check.sh" "$BT")"
+[ "$OUT" = complete ] && ok || ko "kit-build-check reads a helper that adds the id" "$OUT"
+sed -i.bak "s/detail: byId('.v1.patients'), //" "$BT/web/src/constants/api.ts"
+OUT="$("$HOOKS/kit-build-check.sh" "$BT")"
+[ "$OUT" = 'no screen uses /v1/patients/{id}' ] && ok || ko "kit-build-check still names the id path when the helper is not called for it" "$OUT"
+cp "$WORK/both-api.ts" "$BT/web/src/constants/api.ts"
 build_stop false
 [ "$CODE" -eq 0 ] && [ -z "$ERR" ] && ok || ko "build-gate is silent when the build is complete" "exit $CODE: $ERR"
 printf '# Plan\nStatus: done\n\n- [ ] 9. Something\n' >"$BT/PLAN.md"

@@ -3,6 +3,9 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.22.1
+- **`kit-build-check.sh` no longer reports a path that a helper builds.** With `byId('/v1/labs')` in `api.ts`, it said that no screen uses `/v1/labs/{id}`.
+
 ## 1.22.0
 One request now ends in a working product. In the first real run with "build the backend too", the session built most of a large API and stopped; the
 frontend was still the untouched demo on mock data.

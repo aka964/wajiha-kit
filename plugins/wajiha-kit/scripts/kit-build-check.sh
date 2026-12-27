@@ -24,6 +24,16 @@ command -v jq >/dev/null 2>&1 || { echo "jq is not installed" >&2; exit 64; }
 # One spelling for both sides: no leading slash, no version, every parameter is {}.
 same_spelling() { sed -E -e 's/\$\{[^}]*\}/{}/g' -e 's/\{[^}]*\}/{}/g' -e 's#^/+##' -e 's#^v[0-9]+/##' -e 's#/+$##' | sort -u; }
 
+# A helper that adds the id to a path, `byId('/v1/labs')`: only one this file defines as `${base}/${id}`, called with a path.
+by_id() {
+  local text helper
+  text="$(tr -d '\r' | tr '\n' ' ')"
+  printf '%s' "$text" | grep -oE 'const [A-Za-z_]+ = \([A-Za-z_]+(: string)?\) => \([A-Za-z_]+(: string)?\) => +`\$\{[A-Za-z_]+\}/\$\{[A-Za-z_]+\}`' | awk '{print $2}' \
+    | while IFS= read -r helper; do
+        printf '%s' "$text" | grep -oE "[^A-Za-z_]$helper\((['\"])[^'\"]*['\"]\)" | sed -E "s/^[^'\"]*['\"]([^'\"]*)['\"].*$/\1\/{}/"
+      done | same_spelling
+}
+
 if [ -f "$PLAN" ]; then
   while IFS= read -r part; do
     [ -n "$part" ] && miss "part not finished: $part"
@@ -44,7 +54,8 @@ elif [ -z "$ENDPOINTS" ]; then
 else
   SPEC_PATHS="$(jq -r '.paths | keys[]' "$SPEC" 2>/dev/null)"
   [ -n "$SPEC_PATHS" ] || miss "api: docs/api/openapi.json has no paths"
-  CALLED="$(tr -d '\r' <"$ENDPOINTS" | grep -oE "'[^']*'|\"[^\"]*\"|\`[^\`]*\`" | sed -E 's/^.(.*).$/\1/' | same_spelling)"
+  CALLED="$(tr -d '\r' <"$ENDPOINTS" | grep -oE "'[^']*'|\"[^\"]*\"|\`[^\`]*\`" | sed -E 's/^.(.*).$/\1/' | same_spelling)
+$(by_id <"$ENDPOINTS")"
   LATER="$( [ -f "$PLAN" ] && tr -d '\r' <"$PLAN" | sed -nE 's/^[[:space:]]*[-*] later: +(\/[^[:space:]]+).*$/\1/p' | same_spelling)"
   while IFS= read -r path; do
     [ -n "$path" ] || continue
