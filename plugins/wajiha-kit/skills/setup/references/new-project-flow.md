@@ -35,7 +35,7 @@ Never ask for the project name, light/dark, permissions or deployment: the kit d
    (اللغات: عربي، إنجليزي، أم الاثنان؟)
 
 Mapping: dashboard -> `dashboard`; website -> `website`; both -> `fullstack`; backend only -> `api` (`backend-foundation.md`; questions 3 to 5 are not asked);
-with "build the backend too", `api` first and then the frontend, in `api/` and `web/`. The project name is proposed from question 2: a short ASCII kebab-case slug
+with "build the backend too", `api/` and `web/` part by part, each with its screens (`backend-foundation.md`, "one request, everything connected"). The project name is proposed from question 2: a short ASCII kebab-case slug
 (`clinic-appointments`) for `package.json`, and a display name in each shipped language.
 
 ## 2. Summary and go-ahead
@@ -43,6 +43,7 @@ with "build the backend too", `api` first and then the frontend, in `api/` and `
 Say in plain words (no file names): what will be built (foundation in one phrase, the pages or entities taken from the answers, the languages), where the design comes from,
 how the backend is connected (the spec file or link, the backend the kit builds, or "a draft I will write from your description"), the proposed name (editable), what the kit decides itself
 (light and dark, permissions from the spec or a simple default, deployment later), and that it will install packages and write `CLAUDE.md` and `.claude/` here.
+With a backend the kit builds: also the numbered parts, all of them, and that they come one after the other without more questions.
 End with "shall I start?" and build only after a yes. Show anything the user's answers left open as the choice it will make.
 
 ## 3. Build, in this order

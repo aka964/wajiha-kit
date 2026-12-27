@@ -3,6 +3,20 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.22.0
+One request now ends in a working product. In the first real run with "build the backend too", the session built most of a large API and stopped; the
+frontend was still the untouched demo on mock data.
+
+- **Backend and screens are built together, part by part, without more questions.** Setup turns the whole request into parts (`PLAN.md`), and a part is
+  finished when it works in the browser, not when its API is done.
+- **A Stop hook (`build-gate.sh`) sends the session back while something is missing**, as long as each stretch leaves less to do. It works only where `PLAN.md` says
+  `Status: building`.
+- **`kit-build-check.sh` decides what is missing**: every path of the API's OpenAPI document that no screen calls, demo pages, mock data, unfinished parts.
+- **`kit-connect-api.sh` connects the frontend to the local API.** The user no longer writes an env file by hand for it.
+- `/wajiha-kit:setup` in a folder with an unfinished `PLAN.md` goes on where it stopped.
+- The settings the kit writes, and the README, name this repository as the marketplace.
+- Not run yet: a whole setup session with this flow.
+
 ## 1.21.1
 - **The backend foundation builds on a machine with more than one NuGet feed.** Central package versions with two feeds is `NU1507`, and warnings are
   errors, so the restore stopped. The project now has its own `nuget.config` (nuget.org only). A vulnerability warning

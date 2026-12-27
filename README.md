@@ -26,7 +26,7 @@ frontend team would write down, and enforces the ones that can be enforced.
 ## Install
 
 ```text
-/plugin marketplace add DiyarFirasmusa/wajiha-kit
+/plugin marketplace add aka964/wajiha-kit
 /plugin install wajiha-kit@wajiha-kit
 /wajiha-kit:setup
 ```

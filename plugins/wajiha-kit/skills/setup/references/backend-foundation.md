@@ -31,6 +31,38 @@ Two projects, not one: the kit's config, rules and gate belong to one stack each
 - `docker info`: not running is not a stop. Say that the API will not start and the integration tests will not run until it does.
 - The folder is fit when it has none of `api/`, `web/` (both) or no `*.sln*`, `src/`, `tests/` (backend only).
 
+## With a frontend: one request, everything connected
+
+The user asks once, says yes once, and then opens a browser and finds what they asked for. A finished API behind the untouched demo screens is
+nothing to them. So for "both":
+
+1. **Before the summary**, turn the whole answer to question 2 into numbered parts, a few entities each, in the order they depend on each other. Nothing the
+   user named is left out: a part that cannot be built here (it needs an account or a contract of theirs) is said in the summary, with the reason.
+   The yes to the summary covers every part. Do not ask again between parts, and do not stop to let the user look.
+2. **After the yes**, write `PLAN.md` in the folder above `api/` and `web/`:
+
+   ```text
+   # Plan
+   Status: building
+
+   - [ ] 1. Sign-in and patients
+   - [ ] 2. Appointments
+   - later: /v1/portal/slots the user wants the client portal after the first month
+   ```
+
+   A part is ticked when it works in the browser, never when only its API is done. A `later:` line is for a path the user agreed to leave without a
+   screen, never for one there was no time for.
+3. **Copy and prepare both projects first** (steps 1 to 3 below, then steps 1 to 4 of `new-project-flow.md` in `web/`), and connect them:
+   `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-connect-api.sh" web`. It writes the two env values itself: never ask the user to edit an env file for this.
+4. **Then part by part, each one whole:** its entities in `api/` (steps 4 to 6), the new `openapi.json` copied to `web/docs/api/`, its screens in `web/` on the
+   real API, tick it. Never start the next part in `api/` while this one has no screen. The demo pages go with the first part, the home page too.
+   An operation that is not a plain create, edit or delete (approve, merge, upload, a PDF) needs its button too, on the screen where the work happens.
+5. **The end is a check, not a feeling:** `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-build-check.sh" .` compares every path of the API with what the frontend calls, and
+   prints `complete` or what is missing. Then start both and walk through each part in a browser as `admin` and as one other role. Only then change `Status: building` to `Status: done`
+   and write the report. While it says `building`, the kit's Stop hook sends the session back to what is missing.
+
+**A long build outlives a session.** `/wajiha-kit:setup` in a folder whose `PLAN.md` says `Status: building` asks nothing: run the check, say in one line how much is left, and go on.
+
 ## Build, in this order
 
 1. **Copy** into the project folder (`mkdir -p api` first, for both). The command of `new-project-flow.md` with these excludes instead:
@@ -46,8 +78,8 @@ Two projects, not one: the kit's config, rules and gate belong to one stack each
      `generatedPaths` `["**/bin/**","**/obj/**","docs/api/openapi.json"]`, and `commands`
      `{"typecheck":"dotnet build <Name>.slnx --nologo -v q","allTests":"dotnet test tests/<Name>.UnitTests --nologo -v q","formatFile":"dotnet format <Name>.slnx --include"}`.
      The gate runs the unit tests only: the integration tests need Docker, so they are run and reported by hand (`evidence.md`).
-4. **The user's entities**, one at a time, by "Add an entity" of the project's `CLAUDE.md`: the ones the answer to question 2 names or implies, at most 8, fields
-   from the answer. A state change, a limit or a relation the user did not state is a question or a line in the report, never a guess in the code.
+4. **The user's entities** (with a frontend: those of the current part), one at a time, by "Add an entity" of the project's `CLAUDE.md`: the ones the answer to question 2 names or implies, fields
+   from the answer. With a frontend of the kit there is no limit on their number: the parts of `PLAN.md` hold all of them. Backend only: at most 8 in the first build, the rest named in the report. A state change, a limit or a relation the user did not state is a question or a line in the report, never a guess in the code.
    Permissions: the four per entity; `admin` has all, `viewer` reads.
 5. **Remove the reference entity**, as the end of that section says, with `Migrations/` made again as one `Initial` (`dotnet tool restore`, then `dotnet ef migrations add`).
    `grep -rni supplier src tests` finds nothing.
@@ -72,9 +104,9 @@ Two projects, not one: the kit's config, rules and gate belong to one stack each
   | dashboard, its pages | `overview/*` (home), `audit-log` |
   | fullstack admin | `overview` (home), `profile` (settings) |
 
-- **The env lines the user writes** (Claude cannot): dashboard `.env.development.local`: `VITE_USE_MOCK="false"`, `VITE_API_BASE_URL="http://localhost:5080"`,
-  `VITE_AUTH_REFRESH="session"`. Fullstack `.env.local`: `VITE_ADMIN_API_MOCK=false`, `VITE_ADMIN_API_URL=http://localhost:5080/v1`, run with `npm run dev:api`.
-  The API already allows `http://localhost:3000` and `http://localhost:5190`; another port goes in `Cors:Origins`.
+- **The connection** is already made by `kit-connect-api.sh` (step 3 above): the dashboard's `npm run dev` and the fullstack's `npm run dev:api` talk to
+  `http://localhost:5080`, not to the mock. Section 5 of `openapi-to-entities.md` (env lines for the user) and its limit of 8 entities do not apply here.
+  The API already allows `http://localhost:3000` and `http://localhost:5190`; another port goes in `Cors:Origins`. The mocks stay for the tests.
 - The website foundation signs nobody in and reads no API: beside it the backend is only useful when the site really reads something from it.
   Say so before building both.
 - **Prove it together:** both running, sign in through the page, open one list, add a record, and see a taken code appear under its field.
@@ -82,4 +114,4 @@ Two projects, not one: the kit's config, rules and gate belong to one stack each
 ## Report
 
 The one of `new-project-flow.md`, plus: how to start both, the development users, what was not checked (Docker missing), the pieces of the frontend that were removed or got an
-endpoint, and that Claude Code is opened in `api/` or in `web/`, not in the folder above them. A contract change starts in `api/`; its `openapi.json` is then copied to `web/`.
+endpoint, and that Claude Code is opened in `api/` or in `web/` for later work, not in the folder above them. A contract change starts in `api/`; its `openapi.json` is then copied to `web/`.

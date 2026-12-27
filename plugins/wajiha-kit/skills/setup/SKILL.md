@@ -13,6 +13,8 @@ allowed-tools:
   - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-package-scripts.sh" *)
   - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-scope-rules.sh" *)
   - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-update-check.sh")
+  - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-connect-api.sh" *)
+  - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-build-check.sh" *)
   - Bash(VITE_SITE_URL=http://localhost:5190 VITE_ALLOW_INDEXING=false npm run build)
 ---
 
@@ -22,6 +24,8 @@ Plugins can't load CLAUDE.md, rules or most settings, so this copies them into t
 Skills, agents, hooks and MCP servers already come from the plugin; nothing of those is copied.
 
 ## New project
+
+**A `PLAN.md` here that says `Status: building`** is a build that was cut off: ask nothing, go on with it (`references/backend-foundation.md`).
 
 *New project* in a folder with no `package.json` does not use the template flow below: the kit builds the project from its verified foundations
 in `${CLAUDE_PLUGIN_ROOT}/starters/`: three frontends (`dashboard`, `website`, `fullstack`) and a backend (`api`), alone or side by side. Stack, structure and tooling are fixed; the content (pages, entities, copy,

@@ -1044,6 +1044,44 @@ export CLAUDE_PROJECT_DIR="$NP"
 run_hook stop-gate.sh "$(stop_input s-np false)"
 if [ "$CODE" -eq 0 ] && printf '%s' "$OUT" | grep -q 'commands.typecheck and commands.allTests' && ! printf '%s' "$OUT" | grep -q 'npm'; then ok; else ko "stop-gate names the config, not npm, in a project without package.json" "exit $CODE: $OUT $ERR"; fi
 
+# --- A backend and a frontend built together: the check, the connection, the gate ---------------------------
+
+BT="$WORK/Both (b)/lab"
+mkdir -p "$BT/api/docs/api" "$BT/web/src/constants" "$BT/web/src/features/dashboard/suppliers" "$BT/.claude"
+printf '{"paths":{"/v1/auth/login":{},"/v1/patients":{},"/v1/patients/{id}":{},"/v1/patients/{patientId}/merge":{},"/v1/reports/{id}":{}}}' >"$BT/api/docs/api/openapi.json"
+printf "export const endpoints = {\r\n  auth: { login: 'api/auth/login' },\r\n};\r\n" >"$BT/web/src/constants/api.ts"
+printf 'VITE_ENV="development"\r\nVITE_API_BASE_URL="http://api.mock"\r\nVITE_USE_MOCK="true"\r\n' >"$BT/web/.env.development"
+printf '{}' >"$BT/web/package.json"
+printf '# Plan\nStatus: building\n\n- [ ] 1. Patients\n' >"$BT/PLAN.md"
+OUT="$("$HOOKS/kit-build-check.sh" "$BT")"; CODE=$?
+if [ "$CODE" -eq 1 ] && [ "$(printf '%s\n' "$OUT" | grep -c 'no screen uses')" = 5 ] && printf '%s' "$OUT" | grep -q 'demo page still there: suppliers' \
+  && printf '%s' "$OUT" | grep -q 'mock data' && printf '%s' "$OUT" | grep -q 'part not finished: 1. Patients'; then ok; else ko "kit-build-check names every missing screen, the demo, the mock and the open part" "exit $CODE: $OUT"; fi
+
+build_stop() { OUT="$(printf '{"session_id":"s-both","stop_hook_active":%s}' "$1" | CLAUDE_PROJECT_DIR="$BT" "$HOOKS/build-gate.sh" 2>"$WORK/both.err")"; CODE=$?; ERR="$(cat "$WORK/both.err")"; }
+build_stop false
+if [ "$CODE" -eq 2 ] && printf '%s' "$ERR" | grep -q 'no screen uses /v1/patients/{patientId}/merge'; then ok; else ko "build-gate sends an unfinished build back" "exit $CODE: $ERR"; fi
+build_stop true
+if [ "$CODE" -eq 0 ] && printf '%s' "$OUT" | jq -e .systemMessage >/dev/null; then ok; else ko "build-gate lets a stop with no progress through and tells the user" "exit $CODE: $OUT $ERR"; fi
+
+OUT="$("$HOOKS/kit-connect-api.sh" "$BT/web")"
+if grep -q '^VITE_USE_MOCK="false"' "$BT/web/.env.development" && grep -q '^VITE_API_BASE_URL="http://localhost:5080"' "$BT/web/.env.development" \
+  && grep -q '^VITE_ENV="development"' "$BT/web/.env.development" && [ "$(grep -c VITE_API_BASE_URL "$BT/web/.env.development")" = 1 ]; then ok; else ko "kit-connect-api points the dashboard at the local API and keeps the rest" "$OUT"; fi
+"$HOOKS/kit-connect-api.sh" "$BT/web" "https://api.example.com" >/dev/null 2>&1; CODE=$?
+[ "$CODE" -eq 64 ] && ok || ko "kit-connect-api refuses a host that is not this machine" "exit $CODE"
+
+build_stop true
+if [ "$CODE" -eq 2 ]; then ok; else ko "build-gate goes on while each stretch leaves less to do" "exit $CODE: $OUT"; fi
+printf "export const endpoints = {\n  auth: { login: 'v1/auth/login' },\n  patients: { list: '/v1/patients', detail: (id: string) => \`/v1/patients/\${id}\`, merge: (id: string) => \`/v1/patients/\${id}/merge\` },\n};\n" >"$BT/web/src/constants/api.ts"
+rm -rf "$BT/web/src/features/dashboard/suppliers"
+printf '# Plan\nStatus: building\n\n- [x] 1. Patients\n- later: /v1/reports/{id} after the first month\n' >"$BT/PLAN.md"
+OUT="$("$HOOKS/kit-build-check.sh" "$BT")"; CODE=$?
+if [ "$CODE" -eq 0 ] && [ "$OUT" = complete ]; then ok; else ko "kit-build-check says complete when every path has a screen or the user's later" "exit $CODE: $OUT"; fi
+build_stop false
+[ "$CODE" -eq 0 ] && [ -z "$ERR" ] && ok || ko "build-gate is silent when the build is complete" "exit $CODE: $ERR"
+printf '# Plan\nStatus: done\n\n- [ ] 9. Something\n' >"$BT/PLAN.md"
+build_stop false
+[ "$CODE" -eq 0 ] && ok || ko "build-gate stays out of a project that is not being built" "exit $CODE: $ERR"
+
 # --- The api profile: a .NET backend is detected, pruned and hinted as one ----------------------------------
 
 DN="$WORK/Projects (y)/dotnet api"
@@ -1979,7 +2017,7 @@ done
 
 for script in "$HOOKS"/*.sh; do
   bash -n "$script" && ok || ko "bash -n $(basename "$script")"
-  case "$(basename "$script")" in lib.sh) continue ;; esac
+  case "$(basename "$script")" in lib.sh | jq-compat.sh) continue ;; esac
   [ -x "$script" ] && ok || ko "$(basename "$script") is not executable"
 done
 

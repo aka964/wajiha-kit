@@ -1,0 +1,39 @@
+#!/bin/bash
+# Points a frontend the kit built at a backend on this machine, so nobody has to edit an env file by hand. Claude cannot write
+# .env* files (the guards refuse it), and should not: this writes two known, public values and nothing else.
+#
+#   kit-connect-api.sh <frontend folder> [http://localhost:5080]
+#
+# dashboard: .env.development (committed: `npm run dev` then talks to the API for everyone who clones the project).
+# fullstack: .env.local, made from .env.example when missing (`npm run dev:api` reads it).
+set -u
+WEB="${1:-}"
+API="${2:-http://localhost:5080}"
+API="${API%/}"
+[ -f "$WEB/package.json" ] || { echo "usage: kit-connect-api.sh <frontend folder> [http://localhost:<port>]" >&2; exit 64; }
+# Only this machine: a real host is the user's own decision, in their own env file or CI variables.
+printf '%s' "$API" | grep -Eq '^http://(localhost|127\.0\.0\.1):[0-9]{2,5}$' || { echo "only a backend on this machine: http://localhost:<port>" >&2; exit 64; }
+
+# set_key <file> <KEY> <value>: replaces the line of KEY, or adds it. Everything else in the file stays.
+set_key() {
+  awk -v key="$2" -v line="$2=\"$3\"" '
+    index($0, key "=") == 1 { if (!done) print line; done = 1; next }
+    { print }
+    END { if (!done) print line }' "$1" >"$1.connecting" && cat "$1.connecting" >"$1"
+  rm -f "$1.connecting"
+}
+
+if grep -q '^VITE_USE_MOCK=' "$WEB/.env.development" 2>/dev/null; then
+  set_key "$WEB/.env.development" VITE_USE_MOCK false
+  set_key "$WEB/.env.development" VITE_API_BASE_URL "$API"
+  set_key "$WEB/.env.development" VITE_AUTH_BASE_URL ""
+  echo "connected: npm run dev uses $API"
+elif grep -q '^VITE_ADMIN_API_URL=' "$WEB/.env.example" 2>/dev/null; then
+  [ -f "$WEB/.env.local" ] || cat "$WEB/.env.example" >"$WEB/.env.local"
+  set_key "$WEB/.env.local" VITE_ADMIN_API_MOCK false
+  set_key "$WEB/.env.local" VITE_ADMIN_API_URL "$API/v1"
+  echo "connected: npm run dev:api uses $API/v1"
+else
+  echo "no env file of the kit's dashboard or fullstack foundation in $WEB" >&2
+  exit 1
+fi

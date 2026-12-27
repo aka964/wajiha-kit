@@ -139,6 +139,11 @@
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/stop-gate.sh",
             "timeout": 120,
             "statusMessage": "Quality gate: typecheck + related tests"
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/build-gate.sh",
+            "timeout": 30
           }
         ]
       }
