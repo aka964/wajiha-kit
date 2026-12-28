@@ -37,6 +37,22 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             throw new DomainException(ErrorKind.Conflict, ErrorCodes.SupplierCodeTaken, "code");
         }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: UserConfiguration.UniqueUsernameIndex,
+        })
+        {
+            throw new DomainException(ErrorKind.Conflict, ErrorCodes.UsernameTaken, "username");
+        }
+    }
+
+    async Task<T> IUnitOfWork.InTransactionAsync<T>(Func<Task<T>> work, CancellationToken cancellationToken)
+    {
+        await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+        var result = await work();
+        await transaction.CommitAsync(cancellationToken);
+        return result;
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>

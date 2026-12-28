@@ -64,6 +64,12 @@ export const qk = {
     list: (params: unknown) => ['suppliers', 'list', params] as const,
     detail: (id: string) => ['suppliers', 'detail', id] as const,
   },
+  users: {
+    all: ['users'] as const,
+    lists: () => ['users', 'list'] as const,
+    list: (params: unknown) => ['users', 'list', params] as const,
+    detail: (id: string) => ['users', 'detail', id] as const,
+  },
   workspace: ['workspace'] as const,
   overview: {
     summary: ['overview', 'summary'] as const,

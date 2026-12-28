@@ -21,6 +21,7 @@ import {
   CubeIcon,
   Location01Icon,
   Tag01Icon,
+  UserGroupIcon,
   WarehouseIcon,
   Calendar03Icon,
   Cancel01Icon,
@@ -197,6 +198,7 @@ export const Sparkles = icon(SparklesIcon, 'Sparkles');
 
 /* ── Navigation registry (sidebar groups, top bar) ── */
 export const Cube = icon(CubeIcon, 'Cube');
+export const Users = icon(UserGroupIcon, 'Users');
 export const Warehouse = icon(WarehouseIcon, 'Warehouse');
 export const Bookmark = icon(Bookmark01Icon, 'Bookmark');
 export const Location = icon(Location01Icon, 'Location');

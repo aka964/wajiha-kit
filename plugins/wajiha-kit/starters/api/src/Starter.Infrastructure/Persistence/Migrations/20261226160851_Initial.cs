@@ -48,6 +48,7 @@ namespace Starter.Infrastructure.Persistence.Migrations
                     failed_sign_ins = table.Column<int>(type: "integer", nullable: false),
                     locked_until = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                     username_key = table.Column<string>(type: "text", nullable: true, computedColumnSql: "lower(username)", stored: true)
                 },
                 constraints: table =>

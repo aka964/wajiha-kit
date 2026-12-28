@@ -57,6 +57,9 @@ Order: (1) the user's entities exist; (2) rewrite what is listed under "Rewrite"
 - E2E: `e2e/{suppliers,warehouses,categories,units-of-measure}.spec.ts` and `e2e/a11y-pages/{suppliers,warehouses,categories,units-of-measure}.ts`
   (`a11y-pages/` is auto-discovered: no registry to edit).
 
+**Not demo: users.** `src/features/dashboard/users/`, its route, `src/constants/roles.ts`, `src/types/api/users.ts`, its mock handler and seed, `e2e/users.spec.ts`, `e2e/a11y-pages/users.ts`, the `settings` group
+in the sidebar, and `change-password-dialog.tsx` in the topbar. They stay when the API has `/users` and `/auth/change-password` (the kit's backend has). With an API that has neither, or no sign-in, take them out like a demo page.
+
 **Rewrite for the user's entities** (do not delete; other code imports them):
 
 - Mock backend: `src/mocks/index.ts` (the handler list), `handlers/overview.ts` and `handlers/search.ts` (they read the four demo seeds), `seed/activity.ts`, `seed/misc.ts`

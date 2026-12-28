@@ -73,6 +73,13 @@ export const endpoints = {
     update: (id: string) => `/api/suppliers/${id}`,
     remove: (id: string) => `/api/suppliers/${id}`,
   },
+  users: {
+    list: '/api/users',
+    create: '/api/users',
+    detail: (id: string) => `/api/users/${id}`,
+    update: (id: string) => `/api/users/${id}`,
+    resetPassword: (id: string) => `/api/users/${id}/reset-password`,
+  },
   overview: {
     summary: '/api/overview/summary',
     activity: '/api/overview/activity',

@@ -20,6 +20,7 @@ import { Route as AppAttributesIndexRouteImport } from './routes/_app/attributes
 import { Route as AppCategoriesIndexRouteImport } from './routes/_app/categories/index'
 import { Route as AppSuppliersIndexRouteImport } from './routes/_app/suppliers/index'
 import { Route as AppUnitsOfMeasureIndexRouteImport } from './routes/_app/units-of-measure/index'
+import { Route as AppUsersIndexRouteImport } from './routes/_app/users/index'
 import { Route as AppWarehousesIndexRouteImport } from './routes/_app/warehouses/index'
 import { Route as AppWarehousesWarehouseIdRouteImport } from './routes/_app/warehouses/$warehouseId'
 import { Route as AuthLoginIndexRouteImport } from './routes/_auth/login/index'
@@ -77,6 +78,11 @@ const AppUnitsOfMeasureIndexRoute = AppUnitsOfMeasureIndexRouteImport.update({
   path: '/units-of-measure/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppUsersIndexRoute = AppUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppWarehousesIndexRoute = AppWarehousesIndexRouteImport.update({
   id: '/warehouses/',
   path: '/warehouses/',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/categories/': typeof AppCategoriesIndexRoute
   '/suppliers/': typeof AppSuppliersIndexRoute
   '/units-of-measure/': typeof AppUnitsOfMeasureIndexRoute
+  '/users/': typeof AppUsersIndexRoute
   '/warehouses/': typeof AppWarehousesIndexRoute
   '/login/': typeof AuthLoginIndexRoute
 }
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/categories': typeof AppCategoriesIndexRoute
   '/suppliers': typeof AppSuppliersIndexRoute
   '/units-of-measure': typeof AppUnitsOfMeasureIndexRoute
+  '/users': typeof AppUsersIndexRoute
   '/warehouses': typeof AppWarehousesIndexRoute
   '/login': typeof AuthLoginIndexRoute
 }
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/_app/categories/': typeof AppCategoriesIndexRoute
   '/_app/suppliers/': typeof AppSuppliersIndexRoute
   '/_app/units-of-measure/': typeof AppUnitsOfMeasureIndexRoute
+  '/_app/users/': typeof AppUsersIndexRoute
   '/_app/warehouses/': typeof AppWarehousesIndexRoute
   '/_auth/login/': typeof AuthLoginIndexRoute
 }
@@ -152,6 +161,7 @@ export interface FileRouteTypes {
     | '/categories/'
     | '/suppliers/'
     | '/units-of-measure/'
+    | '/users/'
     | '/warehouses/'
     | '/login/'
   fileRoutesByTo: FileRoutesByTo
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/suppliers'
     | '/units-of-measure'
+    | '/users'
     | '/warehouses'
     | '/login'
   id:
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/_app/categories/'
     | '/_app/suppliers/'
     | '/_app/units-of-measure/'
+    | '/_app/users/'
     | '/_app/warehouses/'
     | '/_auth/login/'
   fileRoutesById: FileRoutesById
@@ -274,6 +286,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppUnitsOfMeasureIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/users/': {
+      id: '/_app/users/'
+      path: '/users'
+      fullPath: '/users/'
+      preLoaderRoute: typeof AppUsersIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/warehouses/': {
       id: '/_app/warehouses/'
       path: '/warehouses'
@@ -305,6 +324,7 @@ interface AppRouteRouteChildren {
   AppCategoriesIndexRoute: typeof AppCategoriesIndexRoute
   AppSuppliersIndexRoute: typeof AppSuppliersIndexRoute
   AppUnitsOfMeasureIndexRoute: typeof AppUnitsOfMeasureIndexRoute
+  AppUsersIndexRoute: typeof AppUsersIndexRoute
   AppWarehousesIndexRoute: typeof AppWarehousesIndexRoute
 }
 
@@ -315,6 +335,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppCategoriesIndexRoute: AppCategoriesIndexRoute,
   AppSuppliersIndexRoute: AppSuppliersIndexRoute,
   AppUnitsOfMeasureIndexRoute: AppUnitsOfMeasureIndexRoute,
+  AppUsersIndexRoute: AppUsersIndexRoute,
   AppWarehousesIndexRoute: AppWarehousesIndexRoute,
 }
 

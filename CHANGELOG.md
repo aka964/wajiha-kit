@@ -3,6 +3,17 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.24.0
+What the first finished project (a small lending library) still lacked before a real server.
+
+- **Users.** The API foundation has `/v1/users` (list, add, change role or state, reset the password) and the dashboard its screen, with "change password" in the account menu. The first
+  administrator adds the others; nobody changes their own access, and an administrator who lost the role cannot use the token still in hand to make another one.
+- **A changed password leaves no session behind.** Sign-in, refresh, password change and access change take one lock on the user, so none passes another. Tested with requests at the same moment.
+- **"Today" is the day of the users**, from the new `TimeZone` setting, not of the server. The API does not start with an unknown zone.
+- **Each project gets its own local ports** (`kit-ports.sh`), so two can run at once. `kit-connect-api.sh` reads the API's port from the project.
+- Text with a character that PostgreSQL cannot store is a 400 with the field, not a 500.
+- Projects made earlier do not change: these are files of the foundations.
+
 ## 1.23.1
 - **Two projects of the kit no longer share one Docker project.** Both had their database in a folder named `api`, so starting the second one replaced the first one's
   container (its data stayed). `compose.yaml` now has a name, which `rename.sh` sets. A project made before this keeps its old name: adding one later would start an empty database.

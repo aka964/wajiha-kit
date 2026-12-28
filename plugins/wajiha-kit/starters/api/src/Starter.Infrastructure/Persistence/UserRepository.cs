@@ -6,6 +6,15 @@ namespace Starter.Infrastructure.Persistence;
 
 internal sealed class UserRepository(AppDbContext db) : IUserRepository
 {
+    public void Add(User user) => db.Users.Add(user);
+
+    public async Task<User?> LockAsync(Guid id, CancellationToken cancellationToken)
+    {
+        // xmin is the row's version; "*" leaves it out.
+        var rows = await db.Users.FromSql($"SELECT *, xmin FROM users WHERE id = {id} FOR UPDATE").ToListAsync(cancellationToken);
+        return rows.SingleOrDefault();
+    }
+
     public Task<User?> FindByUsernameAsync(string username, CancellationToken cancellationToken)
     {
         var key = username.ToLowerInvariant();

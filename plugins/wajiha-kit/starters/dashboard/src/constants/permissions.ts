@@ -43,6 +43,12 @@ export const PERMS = {
     update: 'attribute_definition:update',
     delete: 'attribute_definition:delete',
   },
+  // No delete: a user is stopped, and earlier work keeps their name.
+  user: {
+    view: 'user:read',
+    create: 'user:create',
+    update: 'user:update',
+  },
   auditLog: {
     view: 'audit_log:read',
   },

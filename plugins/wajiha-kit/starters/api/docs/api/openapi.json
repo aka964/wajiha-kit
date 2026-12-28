@@ -5,6 +5,774 @@
     "version": "v1"
   },
   "paths": {
+    "/v1/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "List users",
+        "operationId": "listUsers",
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "The order, as `field,direction`.",
+            "schema": {
+              "pattern": "^(username|name|createdAt),(asc|desc)$",
+              "type": "string",
+              "default": "name,asc"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Part of the username or name, ignoring case.",
+            "schema": {
+              "maxLength": 100,
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "description": "Only users with this role.",
+            "schema": {
+              "pattern": "^(admin|viewer)$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "description": "Only users who can sign in, or only those who cannot.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page, starting at 1. A page past the end is empty, not an error.",
+            "schema": {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Rows per page.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResultOfUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Bad Request",
+                      "status": 400,
+                      "detail": "Some values are not valid.",
+                      "code": "VALIDATION_FAILED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: UNAUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Unauthorized",
+                      "status": 401,
+                      "detail": "Sign in to continue.",
+                      "code": "UNAUTHENTICATED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Forbidden",
+                      "status": 403,
+                      "detail": "You do not have permission to do this.",
+                      "code": "FORBIDDEN"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ],
+        "x-permissions": [
+          "user:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Add a user",
+        "operationId": "createUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "ETag": {
+                "description": "The version of the record.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "Where the new record is.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Bad Request",
+                      "status": 400,
+                      "detail": "Some values are not valid.",
+                      "code": "VALIDATION_FAILED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: UNAUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Unauthorized",
+                      "status": 401,
+                      "detail": "Sign in to continue.",
+                      "code": "UNAUTHENTICATED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Forbidden",
+                      "status": 403,
+                      "detail": "You do not have permission to do this.",
+                      "code": "FORBIDDEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: USERNAME_TAKEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "USERNAME_TAKEN": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Conflict",
+                      "status": 409,
+                      "detail": "This user name is already used.",
+                      "code": "USERNAME_TAKEN",
+                      "errors": {
+                        "username": [
+                          "This user name is already used."
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ],
+        "x-permissions": [
+          "user:create"
+        ]
+      }
+    },
+    "/v1/users/{id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get one user",
+        "operationId": "getUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the record.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Bad Request",
+                      "status": 400,
+                      "detail": "Some values are not valid.",
+                      "code": "VALIDATION_FAILED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: UNAUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Unauthorized",
+                      "status": 401,
+                      "detail": "Sign in to continue.",
+                      "code": "UNAUTHENTICATED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Forbidden",
+                      "status": 403,
+                      "detail": "You do not have permission to do this.",
+                      "code": "FORBIDDEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: USER_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "USER_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Not Found",
+                      "status": 404,
+                      "detail": "User not found.",
+                      "code": "USER_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ],
+        "x-permissions": [
+          "user:read"
+        ]
+      },
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Change a user's name and access",
+        "description": "A new role or state ends the user's sessions. An access token they already hold works until it expires, within\nminutes. Nobody changes their own role or state.",
+        "operationId": "updateUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version being changed.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "\"812\""
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the record.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Bad Request",
+                      "status": 400,
+                      "detail": "Some values are not valid.",
+                      "code": "VALIDATION_FAILED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: UNAUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Unauthorized",
+                      "status": 401,
+                      "detail": "Sign in to continue.",
+                      "code": "UNAUTHENTICATED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Forbidden",
+                      "status": 403,
+                      "detail": "You do not have permission to do this.",
+                      "code": "FORBIDDEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: USER_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "USER_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Not Found",
+                      "status": 404,
+                      "detail": "User not found.",
+                      "code": "USER_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: CANNOT_CHANGE_OWN_ACCESS",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "CANNOT_CHANGE_OWN_ACCESS": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Conflict",
+                      "status": 409,
+                      "detail": "You cannot change your own role or state. Ask another administrator.",
+                      "code": "CANNOT_CHANGE_OWN_ACCESS"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed: STALE_VERSION",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "STALE_VERSION": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Precondition Failed",
+                      "status": 412,
+                      "detail": "Someone changed this record since you opened it. Reload it and try again.",
+                      "code": "STALE_VERSION"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ],
+        "x-permissions": [
+          "user:update"
+        ]
+      }
+    },
+    "/v1/users/{id}/reset-password": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Give a user a new password",
+        "description": "Ends every session of that user. Not for one's own: `changePassword` asks for the current one.",
+        "operationId": "resetUserPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request: VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Bad Request",
+                      "status": 400,
+                      "detail": "Some values are not valid.",
+                      "code": "VALIDATION_FAILED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: UNAUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Unauthorized",
+                      "status": 401,
+                      "detail": "Sign in to continue.",
+                      "code": "UNAUTHENTICATED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: FORBIDDEN",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Forbidden",
+                      "status": 403,
+                      "detail": "You do not have permission to do this.",
+                      "code": "FORBIDDEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: USER_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "USER_NOT_FOUND": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Not Found",
+                      "status": 404,
+                      "detail": "User not found.",
+                      "code": "USER_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: CANNOT_RESET_OWN_PASSWORD",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                },
+                "examples": {
+                  "CANNOT_RESET_OWN_PASSWORD": {
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Conflict",
+                      "status": 409,
+                      "detail": "Change your own password from the account menu.",
+                      "code": "CANNOT_RESET_OWN_PASSWORD"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [ ]
+          }
+        ],
+        "x-permissions": [
+          "user:update"
+        ]
+      }
+    },
     "/v1/suppliers": {
       "get": {
         "tags": [
@@ -29,6 +797,7 @@
             "description": "Part of the code, name, contact name, phone or email, ignoring case.",
             "schema": {
               "maxLength": 100,
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
               "type": "string"
             }
           },
@@ -1202,6 +1971,46 @@
           }
         }
       },
+      "CreateUserRequest": {
+        "required": [
+          "username",
+          "password",
+          "name",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
+            "type": "string",
+            "description": "The name used to sign in. Unique, ignoring case. Cannot be changed later.",
+            "example": "sara"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 10,
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          },
+          "name": {
+            "maxLength": 150,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
+            "type": "string",
+            "description": "The name to show.",
+            "example": "Sara Ahmed"
+          },
+          "role": {
+            "minLength": 1,
+            "pattern": "^(admin|viewer)$",
+            "type": "string",
+            "example": "viewer"
+          }
+        }
+      },
       "MeResponse": {
         "required": [
           "userId",
@@ -1276,6 +2085,35 @@
           }
         }
       },
+      "PageResultOfUserResponse": {
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserResponse"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "RefreshResponse": {
         "required": [
           "accessToken"
@@ -1299,6 +2137,21 @@
             "type": "string",
             "description": "Left out when the refresh token is in the cookie.",
             "nullable": true
+          }
+        }
+      },
+      "ResetPasswordRequest": {
+        "required": [
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "maxLength": 128,
+            "minLength": 10,
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
           }
         }
       },
@@ -1377,6 +2230,7 @@
           "username": {
             "maxLength": 100,
             "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
             "type": "string",
             "example": "admin"
           },
@@ -1400,6 +2254,7 @@
           "code": {
             "maxLength": 30,
             "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
             "type": "string",
             "description": "Unique, ignoring case.",
             "example": "SUP-001"
@@ -1407,23 +2262,27 @@
           "name": {
             "maxLength": 255,
             "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
             "type": "string",
             "example": "Northwind Paper"
           },
           "contactName": {
             "maxLength": 150,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
             "type": "string",
             "nullable": true,
             "example": "Sara Ahmed"
           },
           "phone": {
             "maxLength": 50,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
             "type": "string",
             "nullable": true,
             "example": "+964 700 000 0000"
           },
           "email": {
             "maxLength": 150,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
             "type": "string",
             "format": "email",
             "nullable": true,
@@ -1431,18 +2290,21 @@
           },
           "address": {
             "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
             "type": "string",
             "nullable": true,
             "example": "12 River Street"
           },
           "taxNumber": {
             "maxLength": 50,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
             "type": "string",
             "nullable": true,
             "example": "TX-1001"
           },
           "notes": {
             "maxLength": 2000,
+            "pattern": "^[^\\u0000]*$",
             "type": "string",
             "nullable": true,
             "example": "Delivers on Sundays"
@@ -1532,6 +2394,77 @@
             "example": "2030-01-15T09:30:00+00:00"
           }
         }
+      },
+      "UpdateUserRequest": {
+        "required": [
+          "isActive",
+          "name",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "minLength": 1,
+            "type": "boolean",
+            "description": "False: this person can no longer sign in. Required, so leaving it out never lets someone back in.",
+            "nullable": true,
+            "example": true
+          },
+          "name": {
+            "maxLength": 150,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$",
+            "type": "string",
+            "description": "The name to show.",
+            "example": "Sara Ahmed"
+          },
+          "role": {
+            "minLength": 1,
+            "pattern": "^(admin|viewer)$",
+            "type": "string",
+            "example": "viewer"
+          }
+        }
+      },
+      "UserResponse": {
+        "required": [
+          "id",
+          "username",
+          "name",
+          "role",
+          "isActive",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "username": {
+            "type": "string",
+            "example": "sara"
+          },
+          "name": {
+            "type": "string",
+            "example": "Sara Ahmed"
+          },
+          "role": {
+            "type": "string",
+            "example": "viewer"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2030-01-15T09:30:00+00:00"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -1544,6 +2477,9 @@
     }
   },
   "tags": [
+    {
+      "name": "Users"
+    },
     {
       "name": "Suppliers"
     },

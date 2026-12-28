@@ -3,13 +3,17 @@
 # without a question, and build-gate.sh runs it when setup did not. Claude's own tools stay away from .env* files, which can hold
 # secrets; this writes known, public values for this machine and prints nothing else of the file.
 #
-#   kit-connect-api.sh <frontend folder> [http://localhost:5080]
+#   kit-connect-api.sh <frontend folder> [http://localhost:<port>]     without the address: the one of ../api
 #
 # dashboard: .env.development (committed: `npm run dev` then talks to the API for everyone who clones the project).
 # fullstack: .env.local, made from .env.example when missing (`npm run dev:api` reads it).
 set -u
 WEB="${1:-}"
-API="${2:-http://localhost:5080}"
+API="${2:-}"
+if [ -z "$API" ]; then
+  API="$(cat "$WEB"/../api/src/*/Properties/launchSettings.json 2>/dev/null | sed -nE 's/.*"applicationUrl": *"(http:[^";]+).*/\1/p' | head -n 1)"
+fi
+API="${API:-http://localhost:5080}"
 API="${API%/}"
 [ -f "$WEB/package.json" ] || { echo "usage: kit-connect-api.sh <frontend folder> [http://localhost:<port>]" >&2; exit 64; }
 # Only this machine: a real host is the user's own decision, in their own env file or CI variables.

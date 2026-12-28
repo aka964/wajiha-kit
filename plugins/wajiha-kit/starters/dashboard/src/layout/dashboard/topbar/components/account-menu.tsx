@@ -18,7 +18,7 @@ import {
   LANGUAGES,
   type SupportedLanguage,
 } from '@/lib/i18n/languages';
-import { ChevronDown, LogOut } from '@/lib/icons';
+import { ChevronDown, Lock, LogOut } from '@/lib/icons';
 import { PHONE_QUERY, useMediaQuery } from '../hooks/use-media-query';
 
 type ThemeValue = 'light' | 'dark';
@@ -29,6 +29,7 @@ interface AccountMenuProps {
   orgUnitName: string | null;
   avatarUrl: string | null;
   initials: string;
+  onChangePassword: () => void;
   onLogout: () => void;
   /** Theme and language show inside the menu on phones only, where the bar has no room for them. */
   theme?: ThemeValue;
@@ -119,6 +120,7 @@ export function AccountMenu({
   orgUnitName,
   avatarUrl,
   initials,
+  onChangePassword,
   onLogout,
   theme,
   onThemeChange,
@@ -175,6 +177,9 @@ export function AccountMenu({
             onLanguageChange={onLanguageChange}
           />
         ) : null}
+        <DropdownMenuItem className="text-b1 h-10" onClick={onChangePassword}>
+          <Lock className="size-4" /> {t('changePassword.title')}
+        </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
           className="text-b1 h-10"

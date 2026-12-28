@@ -1,3 +1,4 @@
+using Starter.Application.Common;
 using Starter.Domain;
 using Starter.Domain.Users;
 
@@ -11,6 +12,7 @@ public sealed class RefreshSession(
     IUserRepository users,
     IRefreshTokenRepository refreshTokens,
     ITokenIssuer tokens,
+    IUnitOfWork unitOfWork,
     TimeProvider clock)
 {
     public async Task<Session> HandleAsync(string? refreshToken, CancellationToken cancellationToken)
@@ -27,7 +29,14 @@ public sealed class RefreshSession(
             throw Refused();
         }
 
-        var user = await users.FindAsync(current.UserId, cancellationToken);
+        // The end of a session must stay even though the request is refused, so the refusal comes after the commit.
+        return await unitOfWork.InTransactionAsync(() => ContinueAsync(current, now, cancellationToken), cancellationToken)
+            ?? throw Refused();
+    }
+
+    private async Task<Session?> ContinueAsync(RefreshToken current, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var user = await users.LockAsync(current.UserId, cancellationToken);
         var next = tokens.CreateRefreshToken();
         var replacement = RefreshToken.Issue(
             current.UserId, current.SessionId, tokens.HashRefreshToken(next), now, tokens.RefreshTokenLifetime);
@@ -35,7 +44,7 @@ public sealed class RefreshSession(
             || !await refreshTokens.TryReplaceAsync(current, replacement, cancellationToken))
         {
             await refreshTokens.EndSessionAsync(current.SessionId, cancellationToken);
-            throw Refused();
+            return null;
         }
 
         var permissions = Roles.PermissionsOf(user.Role);

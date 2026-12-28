@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Starter.Application.Auth;
 using Starter.Domain.Users;
+using Starter.Infrastructure;
 using Starter.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 
@@ -79,7 +80,7 @@ public sealed class ApiFixture : IAsyncLifetime
                 host.UseSetting(key, value);
             }
 
-            host.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(new MovedClock(clock)));
+            host.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(new MovedClock(clock, TimeZoneInfo.Utc)));
         });
 
     private async Task<string> StartContainerAsync()
@@ -98,7 +99,7 @@ public sealed class ApiFixture : IAsyncLifetime
     }
 }
 
-internal sealed class MovedClock(TimeSpan moved) : TimeProvider
+internal sealed class MovedClock(TimeSpan moved, TimeZoneInfo zone) : ZonedClock(zone)
 {
     public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + moved;
 }

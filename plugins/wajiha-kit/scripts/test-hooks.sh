@@ -1113,6 +1113,24 @@ printf '# Plan\nStatus: done\n\n- [ ] 9. Something\n' >"$BT/PLAN.md"
 build_stop false
 [ "$CODE" -eq 0 ] && ok || ko "build-gate stays out of a project that is not being built" "exit $CODE: $ERR"
 
+# Its own ports for each project: both starters, then the connection finds the API by itself.
+PT="$WORK/Both (b)/ports"
+mkdir -p "$PT/web/e2e/fixtures" "$PT/api/src/Starter.Api/Properties" "$PT/api/tests/T"
+cp "$PLUGIN"/starters/api/{compose.yaml,CLAUDE.md,README.md} "$PT/api/"
+cp "$PLUGIN/starters/api/src/Starter.Api/appsettings.Development.json" "$PT/api/src/Starter.Api/"
+cp "$PLUGIN/starters/api/src/Starter.Api/Properties/launchSettings.json" "$PT/api/src/Starter.Api/Properties/"
+cp "$PLUGIN/starters/api/tests/Starter.IntegrationTests/HttpTests.cs" "$PT/api/tests/T/"
+cp "$PLUGIN"/starters/dashboard/{package.json,vite.config.ts,playwright.config.ts,.env.development} "$PT/web/"
+OUT="$("$HOOKS/kit-ports.sh" "$PT")"
+NN="$(printf '%s' "$OUT" | sed -nE 's/^web 30([0-9]{2}), browser tests 31\1, api 52\1, database 55\1$/\1/p')"
+if [ -n "$NN" ] && grep -q "127.0.0.1:55$NN:5432" "$PT/api/compose.yaml" && grep -q "Port=55$NN;" "$PT/api/src/Starter.Api/appsettings.Development.json" \
+  && grep -q "\"Origins\": \[\"http://localhost:30$NN\"\]" "$PT/api/src/Starter.Api/appsettings.Development.json" && grep -q "localhost:30$NN\", true" "$PT/api/tests/T/HttpTests.cs" \
+  && grep -q "localhost:52$NN" "$PT/api/src/Starter.Api/Properties/launchSettings.json" && grep -q "port: 30$NN," "$PT/web/vite.config.ts" && grep -q 'strictPort: true' "$PT/web/vite.config.ts" \
+  && grep -q "?? 31$NN" "$PT/web/playwright.config.ts" && ! grep -rnE '\b(5080|5433)\b' "$PT/api" >/dev/null; then ok; else ko "kit-ports gives the project one number in every file" "$OUT"; fi
+[ "$("$HOOKS/kit-ports.sh" "$PT")" = "$OUT" ] && ok || ko "kit-ports run twice changes nothing"
+"$HOOKS/kit-connect-api.sh" "$PT/web" >/dev/null
+grep -q "^VITE_API_BASE_URL=\"http://localhost:52$NN\"" "$PT/web/.env.development" && ok || ko "kit-connect-api reads the port of the API beside it" "$(cat "$PT/web/.env.development")"
+
 # --- The api profile: a .NET backend is detected, pruned and hinted as one ----------------------------------
 
 DN="$WORK/Projects (y)/dotnet api"

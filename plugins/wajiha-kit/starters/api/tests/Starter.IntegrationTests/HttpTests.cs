@@ -107,7 +107,9 @@ public class HttpTests(ApiFixture fixture)
     [Theory]
     [InlineData("Auth:SigningKey", "")]
     [InlineData("Auth:SigningKey", "too-short")]
-    public void BadAuthSettings_StopTheStart(string key, string value)
+    [InlineData("TimeZone", "")]
+    [InlineData("TimeZone", "Mars/Olympus")]
+    public void BadSettings_StopTheStart(string key, string value)
     {
         using var api = fixture.CreateApi(settings: (key, value));
 

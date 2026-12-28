@@ -6,6 +6,7 @@ import {
   Home,
   Layers,
   Tag,
+  Users,
   Warehouse,
 } from '@/lib/icons';
 import type { StaticRoutePath } from '@/types/routes';
@@ -63,6 +64,20 @@ export const NAV_GROUPS: readonly NavGroup<StaticRoutePath>[] = [
         labelKey: 'nav.warehouses',
         icon: Warehouse,
         permission: PERMS.warehouse.view,
+      },
+    ],
+  },
+  {
+    id: 'settings',
+    labelKey: 'nav.groups.settings',
+    icon: Users,
+    permission: PERMS.user.view,
+    items: [
+      {
+        to: '/users',
+        labelKey: 'nav.users',
+        icon: Users,
+        permission: PERMS.user.view,
       },
     ],
   },

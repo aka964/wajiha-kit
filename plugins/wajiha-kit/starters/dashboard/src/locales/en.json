@@ -114,12 +114,14 @@
     "dashboard": "Home",
     "groups": {
       "products": "Products",
-      "warehouses": "Warehouses"
+      "warehouses": "Warehouses",
+      "settings": "Administration"
     },
     "categories": "Categories",
     "attributes": "Attributes",
     "unitsOfMeasure": "Units of measure",
-    "suppliers": "Suppliers"
+    "suppliers": "Suppliers",
+    "users": "Users"
   },
   "errorPages": {
     "states": {
@@ -266,7 +268,9 @@
       "STOREKEEPER": "Storekeeper",
       "STOCK_CONTROLLER": "Stock controller",
       "APPROVER": "Approver",
-      "VIEWER": "Viewer"
+      "VIEWER": "Viewer",
+      "admin": "Administrator",
+      "viewer": "Viewer"
     },
     "language": {
       "menuTitle": "Interface language",
@@ -337,5 +341,18 @@
   "pwa": {
     "updateAvailable": "A new version is ready",
     "reload": "Reload"
+  },
+  "changePassword": {
+    "title": "Change password",
+    "description": "You will be signed out everywhere and sign in again with the new password.",
+    "current": "Current password",
+    "new": "New password",
+    "repeat": "Repeat the new password",
+    "done": "Password changed. Sign in with the new one.",
+    "validation": {
+      "currentRequired": "Enter your current password",
+      "length": "Use 10 to 128 characters",
+      "mismatch": "The two passwords differ"
+    }
   }
 }

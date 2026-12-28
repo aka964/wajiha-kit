@@ -9,7 +9,7 @@ adapted between them.
 | --- | --- |
 | `profile` in `wajiha-kit.json` | `api` |
 | Needs | .NET 10 SDK (`dotnet --version` prints 10.x); Docker for the local database and the integration tests |
-| `devPort` | 5080 (the database is on 5433) |
+| Ports | its own for each project, from `kit-ports.sh` (step 2 of "Build"): API 52NN, database 55NN, web 30NN, browser tests 31NN. The foundation itself has 5080 and 5433 |
 | Sign-in in development | `admin` or `viewer`, password `local-only` |
 | Contract | `docs/api/openapi.json`, generated |
 
@@ -74,12 +74,14 @@ nothing to them. So for "both":
 1. **Copy** into the project folder (`mkdir -p api` first, for both). The command of `new-project-flow.md` with these excludes instead:
    `--exclude=bin --exclude=obj --exclude=TestResults --exclude=.vs --exclude=.git`.
 2. **Rename:** `bash scripts/rename.sh <Name>`, the project's name in PascalCase (`ClinicBooking`). It changes the files, folders, namespaces and the local
-   database's name, and deletes itself. Then `git init -b main` if agreed, `dotnet build <Name>.slnx`, `dotnet format <Name>.slnx`.
+   database's name, and deletes itself. **Ports**, once `web/` is copied too: `"${CLAUDE_PLUGIN_ROOT}/scripts/kit-ports.sh" .` from the folder that holds `api/` and `web/`
+   (or the project folder, backend only). It prints the project's four ports and writes them in both projects: below, 5080 and 3000 mean those. Use them for `devPort` and
+   `e2ePort` in both `wajiha-kit.json`, and in the report. Then `git init -b main` if agreed, `dotnet build <Name>.slnx`, `dotnet format <Name>.slnx`.
 3. **Kit files**, from `templates/api/` (section 2b of `SKILL.md`, without its questions):
    - `.claude/rules/`: the nine rules of `templates/api/rules/`, and `git.md` and `scope.md` from `templates/shared/rules/`. The foundation's own `project.md` and
      `CLAUDE.md` stay. Delete `integrations.md` when the project calls no other service, and say so.
-   - `.claude/settings.json` with `{{DEFAULT_BRANCH}}` `main`, `{{DEV_PORT}}` `5080`, no `sandbox.network.deniedDomains`.
-   - `.claude/wajiha-kit.json` with `mode` `new`, `srcDirs` `["src","tests"]`, `sourceTypes` `["cs"]`, `devPort` `"5080"`,
+   - `.claude/settings.json` with `{{DEFAULT_BRANCH}}` `main`, `{{DEV_PORT}}` the API port, no `sandbox.network.deniedDomains`.
+   - `.claude/wajiha-kit.json` with `mode` `new`, `srcDirs` `["src","tests"]`, `sourceTypes` `["cs"]`, `devPort` the API port as a string,
      `stack` `{"packageManager":"dotnet","framework":"ASP.NET Core","runtime":"net10.0","data":"EF Core","tests":"xunit","format":"dotnet format"}`,
      `generatedPaths` `["**/bin/**","**/obj/**","docs/api/openapi.json"]`, and `commands`
      `{"typecheck":"dotnet build <Name>.slnx --nologo -v q","allTests":"dotnet test tests/<Name>.UnitTests --nologo -v q","formatFile":"dotnet format <Name>.slnx --include"}`.
@@ -87,6 +89,10 @@ nothing to them. So for "both":
 4. **The user's entities** (with a frontend: those of the current part), one at a time, by "Add an entity" of the project's `CLAUDE.md`: the ones the answer to question 2 names or implies, fields
    from the answer. With a frontend of the kit there is no limit on their number: the parts of `PLAN.md` hold all of them. Backend only: at most 8 in the first build, the rest named in the report. A state change, a limit or a relation the user did not state is a question or a line in the report, never a guess in the code.
    Permissions: the four per entity; `admin` has all, `viewer` reads.
+   **Time zone:** `TimeZone` in `src/<Name>.Api/appsettings.json` is `UTC` in the foundation. Set the IANA name of where the users are (`Asia/Baghdad`): this machine's zone unless the
+   request says another place, and name it in the report. Every rule about a day uses `clock.Today()`, never the server's own date.
+   **Users:** `/v1/users` is part of the foundation and stays: the first administrator adds the others there. The roles the user named replace `viewer` in `Roles` (and its `All`), in
+   `UserFields.RolePattern`, in the dashboard's `src/constants/roles.ts` and in `shell.roles.*` of both languages.
 5. **Remove the reference entity**, as the end of that section says, with `Migrations/` made again as one `Initial` (`dotnet tool restore`, then `dotnet ef migrations add`).
    `grep -rni supplier src tests` finds nothing.
 6. **Green:** `dotnet build`, the unit tests, `docker compose up -d`, the integration tests with `UPDATE_OPENAPI=1`, then once more without it. No Docker: the integration tests
@@ -97,7 +103,7 @@ nothing to them. So for "both":
 
 `cd web` and follow `new-project-flow.md` from step 1. What differs:
 
-- Question 4 is already answered: copy `../api/docs/api/openapi.json` to `docs/api/openapi.json`. The file has no `servers`; the address is `http://localhost:5080`.
+- Question 4 is already answered: copy `../api/docs/api/openapi.json` to `docs/api/openapi.json`. The file has no `servers`; the address is the API port of `kit-ports.sh`.
 - **Paths:** the API lives under `/v1`. Dashboard: every path of `src/constants/api.ts`, sign-in and `me` included (`v1/auth/login`, `/v1/me`). Fullstack: the paths stay, and
   the base URL ends in `/v1`.
 - **Permissions:** the strings of `x-permissions`, as they are.
@@ -111,10 +117,12 @@ nothing to them. So for "both":
   | fullstack admin | `overview` (home), `profile` (settings) |
 
 - **The connection** is already made by `kit-connect-api.sh` (step 3 above): the dashboard's `npm run dev` and the fullstack's `npm run dev:api` talk to
-  `http://localhost:5080`, not to the mock. Section 5 of `openapi-to-entities.md` (env lines for the user) and its limit of 8 entities do not apply here.
-  The API already allows `http://localhost:3000` and `http://localhost:5190`; another port goes in `Cors:Origins`. The mocks stay for the tests.
+  the API of `../api`, not to the mock. Section 5 of `openapi-to-entities.md` (env lines for the user) and its limit of 8 entities do not apply here.
+  The API already allows the web port; any other goes in `Cors:Origins`. The mocks stay for the tests.
 - The website foundation signs nobody in and reads no API: beside it the backend is only useful when the site really reads something from it.
   Say so before building both.
+- **Users:** the dashboard has the screen (`src/features/dashboard/users/`) and "change password" in the account menu: keep both. The fullstack admin has neither: build them from the
+  spec like any entity.
 - **Prove it together:** both running, sign in through the page, open one list, add a record, and see a taken code appear under its field.
 
 ## Report

@@ -10,10 +10,15 @@ public sealed class ChangePassword(
     IPasswordHasher passwords,
     IUnitOfWork unitOfWork)
 {
-    public async Task HandleAsync(
+    public Task HandleAsync(
+        Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken) =>
+        unitOfWork.InTransactionAsync(
+            () => ReplaceAsync(userId, currentPassword, newPassword, cancellationToken), cancellationToken);
+
+    private async Task<Guid> ReplaceAsync(
         Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
-        var user = await users.FindAsync(userId, cancellationToken);
+        var user = await users.LockAsync(userId, cancellationToken);
         if (user is not { IsActive: true })
         {
             throw new DomainException(ErrorKind.Unauthenticated, ErrorCodes.Unauthenticated);
@@ -24,10 +29,9 @@ public sealed class ChangePassword(
             throw new DomainException(ErrorKind.Invalid, ErrorCodes.WrongCurrentPassword, "currentPassword");
         }
 
-        // Sessions first: if the save then fails, the user signs in again with the old password. The other order could
-        // leave a stolen session alive after the password changed.
         await refreshTokens.EndAllSessionsAsync(userId, cancellationToken);
         user.ReplacePassword(passwords.Hash(newPassword));
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        return userId;
     }
 }

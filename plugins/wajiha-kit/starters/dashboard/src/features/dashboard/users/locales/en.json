@@ -1,0 +1,59 @@
+{
+  "users": {
+    "title": "Users",
+    "subtitle": "Who can sign in, and what they may do",
+    "caption": "Users, one page of the filtered list",
+    "create": "Add user",
+    "empty": "No users yet",
+    "emptyFiltered": "No users match these filters",
+    "fields": {
+      "username": "Username",
+      "name": "Name",
+      "role": "Role",
+      "password": "Password",
+      "newPassword": "New password",
+      "status": "Status",
+      "isActive": "Active",
+      "createdAt": "Added"
+    },
+    "filters": {
+      "label": "Filter users",
+      "searchPlaceholder": "Search by name or username"
+    },
+    "actions": {
+      "editRow": "Edit {{name}}",
+      "resetPasswordRow": "Reset the password of {{name}}",
+      "ownPassword": "This is your own account. Change your password from the account menu."
+    },
+    "dialog": {
+      "createTitle": "Add user",
+      "createDescription": "Give the person the username and password. They sign in with them, then change the password from the account menu.",
+      "editTitle": "Edit user",
+      "editDescription": "Changing the role or the status signs the user out",
+      "ownDescription": "This is your own account. Another administrator has to change its role or status."
+    },
+    "hints": {
+      "username": "e.g. sample.user",
+      "usernameFixed": "The username cannot be changed",
+      "password": "10 characters or more",
+      "ownAccess": "You cannot change your own access",
+      "isActive": "An inactive user cannot sign in. Their earlier work stays under their name."
+    },
+    "password": {
+      "title": "Reset password",
+      "description": "{{name}} will be signed out everywhere and needs the new password to sign in again.",
+      "submit": "Reset password"
+    },
+    "messages": {
+      "created": "User added",
+      "updated": "User updated",
+      "passwordReset": "Password reset"
+    },
+    "validation": {
+      "usernameRequired": "The username is required",
+      "nameRequired": "The name is required",
+      "passwordLength": "Use 10 to 128 characters",
+      "roleRequired": "Choose the role"
+    }
+  }
+}

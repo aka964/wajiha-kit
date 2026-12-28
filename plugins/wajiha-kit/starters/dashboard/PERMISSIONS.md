@@ -50,6 +50,7 @@ In JSX use `<Can>` (`src/components/auth/can.tsx`):
 | Categories                                        | `/categories`              | `item_category:read`        | add: `item_category:create`; edit: `:update`; delete: `:delete`                                 |
 | Attributes (second tab of the categories feature) | `/attributes`              | `attribute_definition:read` | add: `attribute_definition:create`; edit: `:update`; delete: `:delete`                          |
 | Units of measure                                  | `/units-of-measure`        | `unit_of_measure:read`      | add: `unit_of_measure:create`; edit: `unit_of_measure:update`; delete: `unit_of_measure:delete` |
+| Users                                             | `/users`                   | `user:read`                 | add: `user:create`; edit and reset password: `user:update`; no delete, a user is stopped        |
 
 Home is open to any signed-in user, so it applies layer 3 itself: a card or a recent
 change of a resource the user cannot read is not rendered, and with no read permission

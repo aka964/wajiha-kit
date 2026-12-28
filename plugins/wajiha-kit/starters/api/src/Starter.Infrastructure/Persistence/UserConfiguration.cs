@@ -6,6 +6,8 @@ namespace Starter.Infrastructure.Persistence;
 
 internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
+    public const string UniqueUsernameIndex = "ix_users_username_key";
+
     public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.HasKey(user => user.Id);
@@ -14,7 +16,10 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.PasswordHash).HasMaxLength(200);
         builder.Property(user => user.Role).HasMaxLength(50);
         builder.Property<string>("UsernameKey").HasComputedColumnSql("lower(username)", stored: true);
-        builder.HasIndex("UsernameKey").IsUnique();
+        builder.HasIndex("UsernameKey").IsUnique().HasDatabaseName(UniqueUsernameIndex);
+        builder.Property(user => user.Version).IsRowVersion();
+
+        // Some hundreds of users at most: sorting them needs no index.
     }
 }
 

@@ -15,6 +15,8 @@ how to add one; the rules say why. Project facts: `.claude/rules/project.md`.
 - An endpoint binds, calls one use case, maps the answer. No rule and no query in a controller.
 - Closed by default: an endpoint declares its permission, or `[AllowAnonymous]` with a reason.
 - The caller comes from the verified token (`User.Id()`), never from the request.
+- A rule about a day asks `clock.Today()` (the `TimeZone` setting), never `DateTime.Now` or the date of `GetUtcNow()`.
+- Whatever starts, continues or ends a session, or changes a user's access, runs in `InTransactionAsync` and takes `IUserRepository.LockAsync` first.
 - No secret in source or committed config. `appsettings.Development.json` holds values for this machine's containers only.
 - An applied migration is never edited or removed; a new one corrects it.
 - Never say a build or a test passed unless it ran in this session: give the command and the result.
@@ -23,7 +25,7 @@ how to add one; the rules say why. Project facts: `.claude/rules/project.md`.
 ## Commands
 
 ```sh
-docker compose up -d                                   # the local database, on port 5433 (one project at a time)
+docker compose up -d                                   # the local database, on port 5433
 dotnet run --project src/Starter.Api                   # http://localhost:5080, migrates and seeds in Development
 dotnet build Starter.slnx                              # warnings are errors
 dotnet test tests/Starter.UnitTests                    # no database: rules, layers, messages (the gate runs this)
@@ -59,6 +61,9 @@ docs/api/openapi.json        the contract the frontend is built from
 - **Uniqueness and who-saved-first** are decided by the database; `AppDbContext` turns its refusal into a `DomainException`. Never
   check first and save later.
 - **Texts a user reads** are in `src/Starter.Api/Http/Messages.resx` (English) and `Messages.ar.resx`, by code.
+- **Users** (`Users/`) are part of every project, not an example: an administrator adds, stops and resets them. Nobody changes their own role or
+  state, so one active administrator always remains. Roles are code: `Roles`, `UserFields.RolePattern`, and the dashboard's `roles.ts`.
+- **What a person types** carries `TypedText.OneLine` or `TypedText.Lines` on the model: PostgreSQL cannot store every character.
 - **Versions:** `ETag` on a record, `If-Match` on its change, 412 when it is old (`EntityTags`).
 
 ## Add an entity
@@ -98,5 +103,5 @@ Delete the reference entity when the first real one is done. First point the sha
 
 Set by environment variables, never in a file: `ConnectionStrings__Default`, `Auth__SigningKey` (at least 32 random
 characters; the API does not start without it), `Cors__Origins__0`, and for the first start `Database__FirstAdminUsername` and
-`Database__FirstAdminPassword`. Migrations run as their own step. Behind a proxy, configure forwarded headers, or the sign-in limit counts
+`Database__FirstAdminPassword`; that administrator then adds the others at `/v1/users`. `TimeZone` is where the users are. Migrations run as their own step. Behind a proxy, configure forwarded headers, or the sign-in limit counts
 every user as one client. The OpenAPI document is served in Development only.

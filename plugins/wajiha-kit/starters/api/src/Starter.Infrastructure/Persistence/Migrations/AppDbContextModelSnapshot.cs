@@ -219,6 +219,12 @@ namespace Starter.Infrastructure.Persistence.Migrations
                         .HasColumnName("username_key")
                         .HasComputedColumnSql("lower(username)", true);
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id")
                         .HasName("pk_users");
 

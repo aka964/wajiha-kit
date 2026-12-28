@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using Starter.Application.Auth;
+using Starter.Domain;
 using Starter.Domain.Users;
 
 namespace Starter.Api.Auth;
@@ -8,7 +9,7 @@ namespace Starter.Api.Auth;
 public sealed record SignInRequest
 {
     /// <example>admin</example>
-    [Required, StringLength(User.UsernameMaxLength)]
+    [Required, StringLength(User.UsernameMaxLength), RegularExpression(TypedText.OneLine)]
     public string Username { get; init; } = "";
 
     /// <example>local-only</example>

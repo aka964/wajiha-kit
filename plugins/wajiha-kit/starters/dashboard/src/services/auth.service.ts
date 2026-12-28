@@ -31,6 +31,7 @@ export const authService = {
   async changePassword(payload: ChangePasswordPayload): Promise<void> {
     await privateApi.post(endpoints.auth.changePassword, payload, {
       authBase: true,
+      successMessage: 'changePassword.done',
     });
   },
 };

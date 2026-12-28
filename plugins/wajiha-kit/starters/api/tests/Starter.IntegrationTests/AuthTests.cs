@@ -45,6 +45,14 @@ public class AuthTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task SignIn_RefusesACharacterTheDatabaseCannotHold()
+    {
+        var response = await fixture.Api.CreateClient().PostAsJsonAsync("/v1/auth/login", new { username = "a\0b", password = "x" });
+
+        await response.AssertProblemAsync(HttpStatusCode.BadRequest, "VALIDATION_FAILED", "username");
+    }
+
+    [Fact]
     public async Task SignIn_NeedsBothFields()
     {
         var response = await fixture.Api.CreateClient().PostAsJsonAsync("/v1/auth/login", new { username = "admin" });
@@ -175,6 +183,35 @@ public class AuthTests(ApiFixture fixture)
             HttpStatusCode.Unauthorized,
             (await client.PostAsJsonAsync("/v1/auth/login", new { username, password = ApiFixture.Password })).StatusCode);
         await client.SignInAsync(username, NewPassword);
+    }
+
+    [Fact]
+    public async Task ChangePassword_WhileSigningInAndRefreshing_LeavesNoSessionBehind()
+    {
+        for (var round = 0; round < 8; round++)
+        {
+            var username = await AddUserAsync();
+            var client = fixture.Api.CreateClient();
+            var session = await client.SignInAsync(username);
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session["accessToken"]!.GetValue<string>());
+            var refresh = RefreshAsync(client, session["refreshToken"]!.GetValue<string>());
+            var signIns = Enumerable.Range(0, 4)
+                .Select(_ => client.PostAsJsonAsync("/v1/auth/login", new { username, password = ApiFixture.Password }))
+                .ToArray();
+
+            var changed = await client.PostAsJsonAsync(
+                "/v1/auth/change-password", new { currentPassword = ApiFixture.Password, newPassword = "another-password" });
+
+            Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+            foreach (var answer in await Task.WhenAll([refresh, .. signIns]))
+            {
+                if (answer.StatusCode is HttpStatusCode.OK)
+                {
+                    var issued = (await answer.ReadAsync(HttpStatusCode.OK))["refreshToken"]!.GetValue<string>();
+                    Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(client, issued)).StatusCode);
+                }
+            }
+        }
     }
 
     [Fact]

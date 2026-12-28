@@ -21,6 +21,11 @@ public static class ErrorCodes
     public const string InvalidRefreshToken = "INVALID_REFRESH_TOKEN";
     public const string WrongCurrentPassword = "WRONG_CURRENT_PASSWORD";
 
+    public const string UserNotFound = "USER_NOT_FOUND";
+    public const string UsernameTaken = "USERNAME_TAKEN";
+    public const string CannotChangeOwnAccess = "CANNOT_CHANGE_OWN_ACCESS";
+    public const string CannotResetOwnPassword = "CANNOT_RESET_OWN_PASSWORD";
+
     public const string SupplierNotFound = "SUPPLIER_NOT_FOUND";
     public const string SupplierCodeTaken = "SUPPLIER_CODE_TAKEN";
 }

@@ -11,13 +11,22 @@ public static class Permissions
     public const string SupplierUpdate = "supplier:update";
     public const string SupplierDelete = "supplier:delete";
 
-    public static readonly IReadOnlyList<string> All = [SupplierRead, SupplierCreate, SupplierUpdate, SupplierDelete];
+    // A user is never deleted, only stopped: earlier work keeps their name.
+    public const string UserRead = "user:read";
+    public const string UserCreate = "user:create";
+    public const string UserUpdate = "user:update";
+
+    public static readonly IReadOnlyList<string> All =
+        [SupplierRead, SupplierCreate, SupplierUpdate, SupplierDelete, UserRead, UserCreate, UserUpdate];
 }
 
 public static class Roles
 {
     public const string Admin = "admin";
     public const string Viewer = "viewer";
+
+    /// <summary>Every role a user can be given. The dashboard's <c>src/constants/roles.ts</c> lists the same ones.</summary>
+    public static readonly IReadOnlyList<string> All = [Admin, Viewer];
 
     /// <summary>What a role may do. An unknown role may do nothing.</summary>
     public static IReadOnlyList<string> PermissionsOf(string role) => role switch

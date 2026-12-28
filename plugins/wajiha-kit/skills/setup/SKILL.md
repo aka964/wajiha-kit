@@ -14,6 +14,7 @@ allowed-tools:
   - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-scope-rules.sh" *)
   - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-update-check.sh")
   - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-connect-api.sh" *)
+  - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-ports.sh" *)
   - Bash("${CLAUDE_PLUGIN_ROOT}/scripts/kit-build-check.sh" *)
   - Bash(VITE_SITE_URL=http://localhost:5190 VITE_ALLOW_INDEXING=false npm run build)
 ---

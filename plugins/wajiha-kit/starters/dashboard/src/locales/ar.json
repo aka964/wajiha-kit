@@ -114,12 +114,14 @@
     "dashboard": "الرئيسية",
     "groups": {
       "products": "المواد",
-      "warehouses": "المستودعات"
+      "warehouses": "المستودعات",
+      "settings": "الإدارة"
     },
     "categories": "التصنيفات",
     "attributes": "الخصائص",
     "unitsOfMeasure": "وحدات القياس",
-    "suppliers": "الموردون"
+    "suppliers": "الموردون",
+    "users": "المستخدمون"
   },
   "errorPages": {
     "states": {
@@ -266,7 +268,9 @@
       "STOREKEEPER": "أمين مخزن",
       "STOCK_CONTROLLER": "مراقب مخزون",
       "APPROVER": "معتمد",
-      "VIEWER": "مستعرض"
+      "VIEWER": "مستعرض",
+      "admin": "مدير",
+      "viewer": "مطّلع"
     },
     "language": {
       "menuTitle": "لغة الواجهة",
@@ -337,5 +341,18 @@
   "pwa": {
     "updateAvailable": "يوجد إصدار جديد",
     "reload": "تحديث"
+  },
+  "changePassword": {
+    "title": "تغيير كلمة المرور",
+    "description": "سيتم تسجيل خروجك من كل الأجهزة، ثم تدخل بكلمة المرور الجديدة.",
+    "current": "كلمة المرور الحالية",
+    "new": "كلمة المرور الجديدة",
+    "repeat": "أعد كتابة كلمة المرور الجديدة",
+    "done": "تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.",
+    "validation": {
+      "currentRequired": "أدخل كلمة المرور الحالية",
+      "length": "استخدم من 10 إلى 128 حرفاً",
+      "mismatch": "كلمتا المرور غير متطابقتين"
+    }
   }
 }

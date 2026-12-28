@@ -33,6 +33,20 @@ public sealed class SignIn(
             throw Refused();
         }
 
+        return await unitOfWork.InTransactionAsync(
+            () => StartSessionAsync(user.Id, user.PasswordHash, now, cancellationToken), cancellationToken);
+    }
+
+    private async Task<Session> StartSessionAsync(
+        Guid userId, string checkedHash, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        // Checking a password takes a while. What was replaced, stopped or paused meanwhile starts no session.
+        var user = await users.LockAsync(userId, cancellationToken);
+        if (user is null || user.PasswordHash != checkedHash || !user.CanSignIn(now))
+        {
+            throw Refused();
+        }
+
         if (user.FailedSignIns > 0)
         {
             await users.ClearFailedSignInsAsync(user.Id, cancellationToken);

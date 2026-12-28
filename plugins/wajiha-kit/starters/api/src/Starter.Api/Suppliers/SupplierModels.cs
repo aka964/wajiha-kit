@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Starter.Api.Http;
 using Starter.Application.Suppliers;
+using Starter.Domain;
 using Starter.Domain.Suppliers;
 
 namespace Starter.Api.Suppliers;
@@ -12,35 +13,35 @@ public sealed record SupplierRequest
 {
     /// <summary>Unique, ignoring case.</summary>
     /// <example>SUP-001</example>
-    [Required, StringLength(SupplierDetails.CodeMaxLength)]
+    [Required, StringLength(SupplierDetails.CodeMaxLength), RegularExpression(TypedText.OneLine)]
     public string Code { get; init; } = "";
 
     /// <example>Northwind Paper</example>
-    [Required, StringLength(SupplierDetails.NameMaxLength)]
+    [Required, StringLength(SupplierDetails.NameMaxLength), RegularExpression(TypedText.OneLine)]
     public string Name { get; init; } = "";
 
     /// <example>Sara Ahmed</example>
-    [StringLength(SupplierDetails.ContactNameMaxLength)]
+    [StringLength(SupplierDetails.ContactNameMaxLength), RegularExpression(TypedText.OneLine)]
     public string? ContactName { get; init; }
 
     /// <example>+964 700 000 0000</example>
-    [StringLength(SupplierDetails.PhoneMaxLength)]
+    [StringLength(SupplierDetails.PhoneMaxLength), RegularExpression(TypedText.OneLine)]
     public string? Phone { get; init; }
 
     /// <example>orders@example.com</example>
-    [EmailAddress, StringLength(SupplierDetails.EmailMaxLength)]
+    [EmailAddress, StringLength(SupplierDetails.EmailMaxLength), RegularExpression(TypedText.OneLine)]
     public string? Email { get; init; }
 
     /// <example>12 River Street</example>
-    [StringLength(SupplierDetails.AddressMaxLength)]
+    [StringLength(SupplierDetails.AddressMaxLength), RegularExpression(TypedText.OneLine)]
     public string? Address { get; init; }
 
     /// <example>TX-1001</example>
-    [StringLength(SupplierDetails.TaxNumberMaxLength)]
+    [StringLength(SupplierDetails.TaxNumberMaxLength), RegularExpression(TypedText.OneLine)]
     public string? TaxNumber { get; init; }
 
     /// <example>Delivers on Sundays</example>
-    [StringLength(SupplierDetails.NotesMaxLength)]
+    [StringLength(SupplierDetails.NotesMaxLength), RegularExpression(TypedText.Lines)]
     public string? Notes { get; init; }
 
     [DefaultValue(true)]
@@ -116,7 +117,7 @@ public sealed record SupplierListQuery : PageQuery
     public string Sort { get; init; } = "name,asc";
 
     [Description("Part of the code, name, contact name, phone or email, ignoring case.")]
-    [FromQuery(Name = "q"), StringLength(100)]
+    [FromQuery(Name = "q"), StringLength(100), RegularExpression(TypedText.OneLine)]
     public string? Search { get; init; }
 
     [Description("Only active, or only inactive, suppliers.")]

@@ -13,9 +13,6 @@ internal sealed class RefreshTokenRepository(AppDbContext db) : IRefreshTokenRep
 
     public async Task<bool> TryReplaceAsync(RefreshToken spent, RefreshToken replacement, CancellationToken cancellationToken)
     {
-        // The update locks the row until the commit. A second request with the same token waits for it, finds the token
-        // spent, and then ends the session with the new token already in it.
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var spentRows = await db.RefreshTokens
             .Where(token => token.Id == spent.Id && token.SpentAt == null)
             .ExecuteUpdateAsync(set => set.SetProperty(token => token.SpentAt, replacement.CreatedAt), cancellationToken);
@@ -26,7 +23,6 @@ internal sealed class RefreshTokenRepository(AppDbContext db) : IRefreshTokenRep
 
         db.RefreshTokens.Add(replacement);
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
         return true;
     }
 

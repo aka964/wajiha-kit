@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using Starter.Application.Auth;
 using Starter.Application.Common;
 using Starter.Application.Suppliers;
+using Starter.Application.Users;
 using Starter.Infrastructure.Auth;
 using Starter.Infrastructure.Persistence;
 
@@ -16,7 +17,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<TimeProvider>(new ZonedClock(ZonedClock.ZoneOf(configuration[ZonedClock.Setting])));
         services.AddDbContext<AppDbContext>(options => options
             .UseNpgsql(configuration.GetConnectionString("Default"))
             .UseSnakeCaseNamingConvention());
@@ -24,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<ISupplierRepository, SupplierRepository>();
         services.AddScoped<ISupplierQueries, SupplierQueries>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IUserQueries, UserQueries>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 

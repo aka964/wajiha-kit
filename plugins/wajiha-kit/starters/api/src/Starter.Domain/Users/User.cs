@@ -34,6 +34,8 @@ public sealed class User
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    public uint Version { get; private set; }
+
     public static User Register(string username, string name, string role, string passwordHash, DateTimeOffset now) => new()
     {
         Id = Guid.CreateVersion7(now),
@@ -46,6 +48,16 @@ public sealed class User
     };
 
     public bool CanSignIn(DateTimeOffset now) => IsActive && (LockedUntil is null || LockedUntil <= now);
+
+    public void Rename(string name) => Name = name.Trim();
+
+    /// <summary>Decides what this person may do. True when something changed, so their open sessions must end.</summary>
+    public bool ChangeAccess(string role, bool isActive)
+    {
+        var isChange = (Role, IsActive) != (role, isActive);
+        (Role, IsActive) = (role, isActive);
+        return isChange;
+    }
 
     public void ReplacePassword(string passwordHash) => PasswordHash = passwordHash;
 }

@@ -6,6 +6,7 @@ import { searchHandlers } from './handlers/search';
 import { shellHandlers } from './handlers/shell';
 import { supplierHandlers } from './handlers/suppliers';
 import { unitHandlers } from './handlers/units';
+import { userHandlers } from './handlers/users';
 import { warehouseHandlers } from './handlers/warehouses';
 
 /**
@@ -23,4 +24,5 @@ export const mockHandlers = [
   ...unitHandlers,
   ...categoryHandlers,
   ...attributeHandlers,
+  ...userHandlers,
 ];

@@ -5,6 +5,7 @@ import { INLINE_SEARCH_QUERY } from '../hooks/use-media-query';
 import { useSearchShortcut } from '../hooks/use-search-shortcut';
 import { useTopbar } from '../hooks/use-topbar';
 import { AccountMenu } from './account-menu';
+import { ChangePasswordDialog } from './change-password-dialog';
 import { GlobalSearch } from './global-search';
 import { LanguageMenu } from './language-menu';
 import { NotificationsMenu } from './notifications-menu';
@@ -38,6 +39,7 @@ export function DashboardTopbar(): ReactElement {
       ? firstRole
       : t(`shell.roles.${firstRole}`, { defaultValue: firstRole }));
   const inlineSearchRef = useRef<HTMLInputElement>(null);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   useSearchShortcut(() => {
@@ -77,6 +79,9 @@ export function DashboardTopbar(): ReactElement {
           orgUnitName={orgUnitName}
           avatarUrl={avatarUrl}
           initials={initials}
+          onChangePassword={() => {
+            setIsChangingPassword(true);
+          }}
           onLogout={logout}
           theme={theme}
           onThemeChange={setTheme}
@@ -84,6 +89,13 @@ export function DashboardTopbar(): ReactElement {
           onLanguageChange={setLanguage}
         />
       </div>
+      {isChangingPassword ? (
+        <ChangePasswordDialog
+          onClose={() => {
+            setIsChangingPassword(false);
+          }}
+        />
+      ) : null}
     </header>
   );
 }

@@ -52,6 +52,9 @@ describe('PERMS', () => {
         "attribute_definition:create",
         "attribute_definition:update",
         "attribute_definition:delete",
+        "user:read",
+        "user:create",
+        "user:update",
         "audit_log:read",
       ]
     `);

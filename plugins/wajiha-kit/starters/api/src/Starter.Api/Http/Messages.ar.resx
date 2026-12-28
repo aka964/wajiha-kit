@@ -17,6 +17,10 @@
   <data name="INVALID_CREDENTIALS" xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة، أو المحاولات كثيرة. أعد المحاولة بعد دقائق.</value></data>
   <data name="INVALID_REFRESH_TOKEN" xml:space="preserve"><value>انتهت جلستك. سجّل الدخول من جديد.</value></data>
   <data name="WRONG_CURRENT_PASSWORD" xml:space="preserve"><value>كلمة المرور الحالية غير صحيحة.</value></data>
+  <data name="USER_NOT_FOUND" xml:space="preserve"><value>المستخدم غير موجود.</value></data>
+  <data name="USERNAME_TAKEN" xml:space="preserve"><value>اسم المستخدم مستخدم مسبقاً.</value></data>
+  <data name="CANNOT_CHANGE_OWN_ACCESS" xml:space="preserve"><value>لا يمكنك تغيير دورك أو حالتك. اطلب ذلك من مدير آخر.</value></data>
+  <data name="CANNOT_RESET_OWN_PASSWORD" xml:space="preserve"><value>غيّر كلمة مرورك من قائمة الحساب.</value></data>
   <data name="SUPPLIER_NOT_FOUND" xml:space="preserve"><value>المورد غير موجود.</value></data>
   <data name="SUPPLIER_CODE_TAKEN" xml:space="preserve"><value>رمز المورد مستخدم مسبقاً.</value></data>
   <data name="Required" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
