@@ -10,13 +10,7 @@ export interface DirectoryEntryResponse {
   /** uuid */
   id: string;
   name: string | null;
-  avatarUrl: string | null;
+  avatarUrl?: string | null;
   subtitle: string | null;
-  employmentStatus: string | null;
-}
-
-export interface RoleResponse {
-  code: string | null;
-  name: string | null;
-  description: string | null;
+  employmentStatus?: string | null;
 }

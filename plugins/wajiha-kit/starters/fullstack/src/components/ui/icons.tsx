@@ -22,6 +22,8 @@ import {
   Search01Icon,
   SearchRemoveIcon,
   Settings02Icon,
+  UserGroupIcon,
+  LockPasswordIcon,
   Tick02Icon,
   UnavailableIcon,
   UnfoldMoreIcon,
@@ -55,6 +57,8 @@ export const Home = icon(Home01Icon, 'Home');
 export const Menu = icon(Menu01Icon, 'Menu');
 export const MoreHorizontal = icon(MoreHorizontalIcon, 'MoreHorizontal');
 export const LogOut = icon(Logout03Icon, 'LogOut');
+export const Users = icon(UserGroupIcon, 'Users');
+export const Lock = icon(LockPasswordIcon, 'Lock');
 export const Settings = icon(Settings02Icon, 'Settings');
 
 /* ── Arrows & disclosure ── */

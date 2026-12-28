@@ -1,12 +1,17 @@
 using Starter.Application.Auth;
 using Starter.Application.Common;
+using Starter.Application.Notifications;
 using Starter.Domain;
 
 namespace Starter.Application.Users;
 
 /// <summary>Gives a user a new password and ends their open sessions.</summary>
 public sealed class ResetPassword(
-    UserManager manager, IRefreshTokenRepository refreshTokens, IPasswordHasher passwords, IUnitOfWork unitOfWork)
+    UserManager manager,
+    IRefreshTokenRepository refreshTokens,
+    IPasswordHasher passwords,
+    INotifier notifier,
+    IUnitOfWork unitOfWork)
 {
     public Task HandleAsync(Guid managerId, Guid id, string newPassword, CancellationToken cancellationToken)
     {
@@ -19,8 +24,9 @@ public sealed class ResetPassword(
         return unitOfWork.InTransactionAsync(
             async () =>
             {
-                var user = await manager.LoadAsync(managerId, id, cancellationToken);
+                var (by, user) = await manager.LoadAsync(managerId, id, cancellationToken);
                 user.ReplacePassword(passwords.Hash(newPassword));
+                notifier.Notify(id, Notices.PasswordReset(by.Name));
                 await refreshTokens.EndAllSessionsAsync(id, cancellationToken);
                 await unitOfWork.SaveChangesAsync(cancellationToken);
                 return id;

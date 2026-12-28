@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# One run per branch: a new push cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Build, format, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # The integration tests make a database here for each run (TEST_POSTGRES) instead of starting a container.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet restore Starter.slnx
+      # Warnings are errors.
+      - run: dotnet build Starter.slnx --no-restore
+      - run: dotnet format Starter.slnx --no-restore --verify-no-changes
+      - run: dotnet test tests/Starter.UnitTests --no-build
+      # Also fails when a migration is missing, or when docs/api/openapi.json is not what the API answers.
+      - run: dotnet test tests/Starter.IntegrationTests --no-build
+        env:
+          TEST_POSTGRES: Host=localhost;Username=postgres;Password=ci-only
+      - run: dotnet list Starter.slnx package --vulnerable --include-transitive
+
+  docker:
+    name: Docker image builds
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Build only: this workflow never pushes an image. A deploy workflow does that, on main, after these jobs.
+      - run: docker build -t starter-api .

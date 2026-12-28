@@ -3,7 +3,7 @@ import type { SupplierRequest, SupplierResponse } from '@/types/api/suppliers';
 
 export type SupplierRow = SupplierResponse;
 
-/** The detail endpoint returns the same record as the list today. */
+/** The detail endpoint returns the same record as the list, with its version in the `ETag` header. */
 export type SupplierDetail = SupplierResponse;
 
 export type SupplierPayload = SupplierRequest;

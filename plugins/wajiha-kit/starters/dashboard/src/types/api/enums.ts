@@ -23,7 +23,9 @@ export const AuditEntityValues = [
   'CATEGORY_ATTRIBUTE',
   'ITEM_CATEGORY',
   'LOCATION',
+  'SUPPLIER',
   'UNIT_OF_MEASURE',
+  'USER',
   'WAREHOUSE',
   'WAREHOUSE_USER',
 ] as const;

@@ -26,6 +26,7 @@ import { Route as LocaleAdminShellIndexRouteImport } from './routes/$locale_/adm
 import { Route as LocaleAdminShellForbiddenRouteImport } from './routes/$locale_/admin/_shell/forbidden'
 import { Route as LocaleAdminShellSettingsRouteImport } from './routes/$locale_/admin/_shell/settings'
 import { Route as LocaleAdminShellSuppliersRouteImport } from './routes/$locale_/admin/_shell/suppliers'
+import { Route as LocaleAdminShellUsersRouteImport } from './routes/$locale_/admin/_shell/users'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -114,6 +115,11 @@ const LocaleAdminShellSuppliersRoute =
     path: '/suppliers',
     getParentRoute: () => LocaleAdminShellRoute,
   } as any)
+const LocaleAdminShellUsersRoute = LocaleAdminShellUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => LocaleAdminShellRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/$locale/admin/forbidden': typeof LocaleAdminShellForbiddenRoute
   '/$locale/admin/settings': typeof LocaleAdminShellSettingsRoute
   '/$locale/admin/suppliers': typeof LocaleAdminShellSuppliersRoute
+  '/$locale/admin/users': typeof LocaleAdminShellUsersRoute
   '/$locale/admin/': typeof LocaleAdminShellIndexRoute
 }
 export interface FileRoutesByTo {
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/$locale/admin/forbidden': typeof LocaleAdminShellForbiddenRoute
   '/$locale/admin/settings': typeof LocaleAdminShellSettingsRoute
   '/$locale/admin/suppliers': typeof LocaleAdminShellSuppliersRoute
+  '/$locale/admin/users': typeof LocaleAdminShellUsersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/$locale_/admin/_shell/forbidden': typeof LocaleAdminShellForbiddenRoute
   '/$locale_/admin/_shell/settings': typeof LocaleAdminShellSettingsRoute
   '/$locale_/admin/_shell/suppliers': typeof LocaleAdminShellSuppliersRoute
+  '/$locale_/admin/_shell/users': typeof LocaleAdminShellUsersRoute
   '/$locale_/admin/_shell/': typeof LocaleAdminShellIndexRoute
 }
 export interface FileRouteTypes {
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/$locale/admin/forbidden'
     | '/$locale/admin/settings'
     | '/$locale/admin/suppliers'
+    | '/$locale/admin/users'
     | '/$locale/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/$locale/admin/forbidden'
     | '/$locale/admin/settings'
     | '/$locale/admin/suppliers'
+    | '/$locale/admin/users'
   id:
     | '__root__'
     | '/'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/$locale_/admin/_shell/forbidden'
     | '/$locale_/admin/_shell/settings'
     | '/$locale_/admin/_shell/suppliers'
+    | '/$locale_/admin/_shell/users'
     | '/$locale_/admin/_shell/'
   fileRoutesById: FileRoutesById
 }
@@ -354,6 +366,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAdminShellSuppliersRouteImport
       parentRoute: typeof LocaleAdminShellRoute
     }
+    '/$locale_/admin/_shell/users': {
+      id: '/$locale_/admin/_shell/users'
+      path: '/users'
+      fullPath: '/$locale/admin/users'
+      preLoaderRoute: typeof LocaleAdminShellUsersRouteImport
+      parentRoute: typeof LocaleAdminShellRoute
+    }
   }
 }
 
@@ -382,6 +401,7 @@ interface LocaleAdminShellRouteChildren {
   LocaleAdminShellForbiddenRoute: typeof LocaleAdminShellForbiddenRoute
   LocaleAdminShellSettingsRoute: typeof LocaleAdminShellSettingsRoute
   LocaleAdminShellSuppliersRoute: typeof LocaleAdminShellSuppliersRoute
+  LocaleAdminShellUsersRoute: typeof LocaleAdminShellUsersRoute
   LocaleAdminShellIndexRoute: typeof LocaleAdminShellIndexRoute
 }
 
@@ -389,6 +409,7 @@ const LocaleAdminShellRouteChildren: LocaleAdminShellRouteChildren = {
   LocaleAdminShellForbiddenRoute: LocaleAdminShellForbiddenRoute,
   LocaleAdminShellSettingsRoute: LocaleAdminShellSettingsRoute,
   LocaleAdminShellSuppliersRoute: LocaleAdminShellSuppliersRoute,
+  LocaleAdminShellUsersRoute: LocaleAdminShellUsersRoute,
   LocaleAdminShellIndexRoute: LocaleAdminShellIndexRoute,
 }
 

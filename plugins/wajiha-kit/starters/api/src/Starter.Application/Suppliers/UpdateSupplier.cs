@@ -1,9 +1,12 @@
+using Starter.Application.Auth;
 using Starter.Application.Common;
+using Starter.Application.Notifications;
 using Starter.Domain.Suppliers;
 
 namespace Starter.Application.Suppliers;
 
-public sealed class UpdateSupplier(ISupplierRepository suppliers, IUnitOfWork unitOfWork, TimeProvider clock)
+public sealed class UpdateSupplier(
+    ISupplierRepository suppliers, INotifier notifier, IUnitOfWork unitOfWork, TimeProvider clock)
 {
     public async Task HandleAsync(
         Guid id, SupplierDetails details, bool isActive, uint? expectedVersion, CancellationToken cancellationToken)
@@ -15,9 +18,11 @@ public sealed class UpdateSupplier(ISupplierRepository suppliers, IUnitOfWork un
         {
             supplier.Activate(now);
         }
-        else
+        else if (supplier.IsActive)
         {
             supplier.Deactivate(now);
+            await notifier.NotifyHoldersAsync(
+                Permissions.SupplierUpdate, Notices.SupplierStopped(supplier), cancellationToken);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

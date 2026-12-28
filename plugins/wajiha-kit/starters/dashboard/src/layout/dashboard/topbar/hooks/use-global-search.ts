@@ -139,6 +139,12 @@ export function useGlobalSearch({
         case 'units':
           void navigate({ to: '/units-of-measure' });
           break;
+        case 'users':
+          void navigate({
+            to: '/users',
+            search: { q: option.subtitle ?? '' },
+          });
+          break;
       }
     },
     [close, navigate, inputRef, onSelected],

@@ -144,6 +144,16 @@ Deleting a field touches every place that names it (suppliers has 7 optional one
 `inUse` (the "cannot delete: on documents" rule) is a field too: drop it from the actions test, the
 `disabledReason` in `…-actions.ts`, the mock's 409 and the locale text, or keep it on purpose.
 
+### The change log of a record
+
+The edit dialog carries `<AuditLogButton entity={AUDIT_ENTITY.x} entityId={...} />` in `footerExtra` (a detail page: in its header). It shows only to who holds
+`audit_log:read`. Copy it with the feature, or nobody can see what the API writes down.
+
+### Two people editing one record
+
+`detail` keeps the record's version (`src/api/versioned.ts`) and `update` sends it back as `If-Match`. On 412 the page reads the newer record, what the user typed stays, and the
+next save goes through. Copy that with the feature; a mock handler answers with `versioned(...)` and checks `isStale(...)` (`src/mocks/core.ts`).
+
 ### Show the entity in search, notifications and the home page
 
 Not part of the 11 files; do them when the entity should appear there (the demo's

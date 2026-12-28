@@ -8,6 +8,7 @@ export type PublicEnv = {
   VITE_ALLOW_INDEXING: boolean;
   VITE_ADMIN_API_URL: string;
   VITE_ADMIN_API_MOCK: boolean;
+  VITE_ADMIN_AUTH_REFRESH: 'session' | 'cookie';
 };
 
 const DEFAULT_ADMIN_API_URL = '/api';
@@ -24,6 +25,7 @@ export function readPublicEnv(raw: Record<string, unknown>): PublicEnv {
         ? adminApi.trim()
         : DEFAULT_ADMIN_API_URL,
     VITE_ADMIN_API_MOCK: raw['VITE_ADMIN_API_MOCK'] === 'true',
+    VITE_ADMIN_AUTH_REFRESH: raw['VITE_ADMIN_AUTH_REFRESH'] === 'cookie' ? 'cookie' : 'session',
   };
 }
 

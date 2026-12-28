@@ -6,13 +6,22 @@ export const endpoints = {
   auth: {
     login: '/auth/login',
     logout: '/auth/logout',
+    refresh: '/auth/refresh',
+    changePassword: '/auth/change-password',
   },
-  profile: '/profile',
-  overview: '/overview',
+  me: '/me',
   suppliers: {
     list: '/suppliers',
     create: '/suppliers',
+    detail: (id: string) => `/suppliers/${id}`,
     update: (id: string) => `/suppliers/${id}`,
     remove: (id: string) => `/suppliers/${id}`,
+  },
+  users: {
+    list: '/users',
+    create: '/users',
+    detail: (id: string) => `/users/${id}`,
+    update: (id: string) => `/users/${id}`,
+    resetPassword: (id: string) => `/users/${id}/reset-password`,
   },
 } as const;

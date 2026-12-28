@@ -12,7 +12,7 @@
   <data name="UNSUPPORTED_MEDIA_TYPE" xml:space="preserve"><value>Send the request as JSON.</value></data>
   <data name="PAYLOAD_TOO_LARGE" xml:space="preserve"><value>The request is too large.</value></data>
   <data name="TOO_MANY_REQUESTS" xml:space="preserve"><value>Too many attempts. Wait a minute and try again.</value></data>
-  <data name="STALE_VERSION" xml:space="preserve"><value>Someone changed this record since you opened it. Reload it and try again.</value></data>
+  <data name="STALE_VERSION" xml:space="preserve"><value>Someone changed this record since you opened it. Check the newest values and save again.</value></data>
   <data name="UNEXPECTED" xml:space="preserve"><value>Something went wrong on our side. Try again later.</value></data>
   <data name="INVALID_CREDENTIALS" xml:space="preserve"><value>Wrong user name or password, or too many attempts. Try again in a few minutes.</value></data>
   <data name="INVALID_REFRESH_TOKEN" xml:space="preserve"><value>Your session has ended. Sign in again.</value></data>
@@ -23,6 +23,11 @@
   <data name="CANNOT_RESET_OWN_PASSWORD" xml:space="preserve"><value>Change your own password from the account menu.</value></data>
   <data name="SUPPLIER_NOT_FOUND" xml:space="preserve"><value>Supplier not found.</value></data>
   <data name="SUPPLIER_CODE_TAKEN" xml:space="preserve"><value>This supplier code is already used.</value></data>
+  <data name="NOTIFICATION_NOT_FOUND" xml:space="preserve"><value>Notification not found.</value></data>
+  <data name="NOTICE_PASSWORD_RESET" xml:space="preserve"><value>Your password was reset</value></data>
+  <data name="NOTICE_PASSWORD_RESET_TEXT" xml:space="preserve"><value>{0} gave you a new password. Change it from the account menu.</value></data>
+  <data name="NOTICE_SUPPLIER_STOPPED" xml:space="preserve"><value>A supplier was stopped</value></data>
+  <data name="NOTICE_SUPPLIER_STOPPED_TEXT" xml:space="preserve"><value>{0} is no longer offered in new work.</value></data>
   <data name="Required" xml:space="preserve"><value>This field is required.</value></data>
   <data name="TooLong" xml:space="preserve"><value>Must be at most {1} characters.</value></data>
   <data name="LengthBetween" xml:space="preserve"><value>Must be from {2} to {1} characters.</value></data>

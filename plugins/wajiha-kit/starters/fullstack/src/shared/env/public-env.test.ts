@@ -15,6 +15,7 @@ describe('readPublicEnv', () => {
       VITE_ALLOW_INDEXING: true,
       VITE_ADMIN_API_URL: 'https://api.example.com/v1',
       VITE_ADMIN_API_MOCK: true,
+      VITE_ADMIN_AUTH_REFRESH: 'session',
     });
   });
 
@@ -24,6 +25,7 @@ describe('readPublicEnv', () => {
       VITE_ALLOW_INDEXING: false,
       VITE_ADMIN_API_URL: '/api',
       VITE_ADMIN_API_MOCK: false,
+      VITE_ADMIN_AUTH_REFRESH: 'session',
     };
     expect(readPublicEnv({})).toEqual(defaults);
     expect(

@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Starter.IntegrationTests;
 
@@ -105,10 +109,51 @@ public class HttpTests(ApiFixture fixture)
     }
 
     [Theory]
+    [InlineData("10.1.2.3", "203.0.113.7", "203.0.113.8", false)]
+    [InlineData("10.1.2.3", "203.0.113.7", "203.0.113.7", true)]
+    // The visitor adds an address in front, the proxy adds the visitor's own after it.
+    [InlineData("10.1.2.3", "1.1.1.1, 203.0.113.7", "2.2.2.2, 203.0.113.7", true)]
+    // Not from the proxy: what it says about itself is not believed.
+    [InlineData("198.51.100.1", "203.0.113.7", "203.0.113.8", true)]
+    public async Task SignInLimit_CountsTheVisitor_NotTheProxy(string from, string first, string second, bool isLimited)
+    {
+        await using var api = fixture.CreateApi(settings: [("RateLimit:GuessesPerMinute", "1"), ("Proxy:Networks:0", "10.0.0.0/8")])
+            .WithWebHostBuilder(host => host.ConfigureTestServices(
+                services => services.AddSingleton<IStartupFilter>(new CallsFrom(IPAddress.Parse(from)))));
+        var client = api.CreateClient();
+
+        await GuessAsync(first);
+        var response = await GuessAsync(second);
+
+        Assert.Equal(isLimited ? HttpStatusCode.TooManyRequests : HttpStatusCode.Unauthorized, response.StatusCode);
+
+        Task<HttpResponseMessage> GuessAsync(string forwardedFor) => client.SendAsync(new HttpRequestMessage(HttpMethod.Post, "/v1/auth/login")
+        {
+            Headers = { { "X-Forwarded-For", forwardedFor } },
+            Content = JsonContent.Create(new { username = "nobody", password = "wrong-password" }),
+        });
+    }
+
+    /// <summary>The test server has no network: this gives each request the address it comes from.</summary>
+    private sealed class CallsFrom(IPAddress address) : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, following) =>
+            {
+                context.Connection.RemoteIpAddress = address;
+                return following(context);
+            });
+            next(app);
+        };
+    }
+
+    [Theory]
     [InlineData("Auth:SigningKey", "")]
     [InlineData("Auth:SigningKey", "too-short")]
     [InlineData("TimeZone", "")]
     [InlineData("TimeZone", "Mars/Olympus")]
+    [InlineData("Proxy:Networks:0", "nginx")]
     public void BadSettings_StopTheStart(string key, string value)
     {
         using var api = fixture.CreateApi(settings: (key, value));

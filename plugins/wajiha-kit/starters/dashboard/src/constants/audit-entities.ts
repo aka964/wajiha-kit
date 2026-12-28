@@ -7,7 +7,9 @@ export const AUDIT_ENTITY = {
   categoryAttribute: 'CATEGORY_ATTRIBUTE',
   itemCategory: 'ITEM_CATEGORY',
   location: 'LOCATION',
+  supplier: 'SUPPLIER',
   unitOfMeasure: 'UNIT_OF_MEASURE',
+  user: 'USER',
   warehouse: 'WAREHOUSE',
   warehouseUser: 'WAREHOUSE_USER',
 } as const satisfies Record<string, AuditEntity>;

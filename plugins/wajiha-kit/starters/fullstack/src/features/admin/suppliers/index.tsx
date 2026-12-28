@@ -73,6 +73,7 @@ export function SuppliersPage(props: SuppliersPageProps) {
           isEditing={dialog.isEditing}
           control={dialog.form.control}
           isPending={dialog.isPending}
+          isReady={dialog.isReady}
           onSubmit={dialog.submit}
         />
       </Form>

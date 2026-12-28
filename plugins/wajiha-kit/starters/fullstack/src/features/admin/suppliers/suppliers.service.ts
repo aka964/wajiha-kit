@@ -1,5 +1,6 @@
 import { privateApi } from '../api/client';
 import { endpoints } from '../api/endpoints';
+import { ifMatch, withVersion, type Versioned } from '../api/versioned';
 import type { Page, Supplier, SupplierListParams, SupplierRequest } from '../types/api';
 
 export async function fetchSuppliers(params: SupplierListParams): Promise<Page<Supplier>> {
@@ -9,9 +10,18 @@ export async function fetchSuppliers(params: SupplierListParams): Promise<Page<S
       isActive: params.isActive,
       page: params.page,
       pageSize: params.pageSize,
+      // The latest change first.
+      sort: 'updatedAt,desc',
     },
   });
   return data;
+}
+
+/** With its version: a save sends it back, so nobody overwrites what someone else changed meanwhile. */
+export async function fetchSupplier(id: string): Promise<Versioned<Supplier>> {
+  return withVersion(
+    await privateApi.get<Supplier>(endpoints.suppliers.detail(encodeURIComponent(id))),
+  );
 }
 
 export async function createSupplier(payload: SupplierRequest): Promise<Supplier> {
@@ -23,11 +33,15 @@ export async function createSupplier(payload: SupplierRequest): Promise<Supplier
   return data;
 }
 
-export async function updateSupplier(id: string, payload: SupplierRequest): Promise<Supplier> {
+export async function updateSupplier(
+  id: string,
+  payload: SupplierRequest,
+  etag: string | null,
+): Promise<Supplier> {
   const { data } = await privateApi.put<Supplier>(
     endpoints.suppliers.update(encodeURIComponent(id)),
     payload,
-    { successMessage: 'suppliers.updated', silentError: true },
+    { successMessage: 'suppliers.updated', silentError: true, ...ifMatch(etag) },
   );
   return data;
 }

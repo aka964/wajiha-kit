@@ -83,7 +83,7 @@ the status lists, except `.env` files and production settings. Read the surround
     requirement has an implementation and a check that was really run; a claimed result can be reproduced.
 
 Checks 8 and 9 are a first pass. When the change touches sign-in, tokens, permissions, uploads or personal data, add
-"Specialist audit suggested: a security review of the server side". Don't give that audit's verdict.
+"Specialist audit suggested: backend-security-reviewer". Don't give that audit's verdict.
 
 ## Rules for findings
 

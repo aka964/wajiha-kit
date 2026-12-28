@@ -5,6 +5,7 @@ import { api, intParam, matches, ok, textParam } from '../core';
 import { categories } from '../seed/categories';
 import { suppliers } from '../seed/suppliers';
 import { unitsOfMeasure } from '../seed/units';
+import { users } from '../seed/users';
 import { warehouses } from '../seed/warehouses';
 
 interface Searchable {
@@ -31,6 +32,11 @@ export const searchHandlers = [
       suppliers: hits(suppliers, q, limit),
       categories: hits(categories, q, limit),
       units: hits(unitsOfMeasure, q, limit),
+      users: hits(
+        users.map((user) => ({ ...user, code: user.username })),
+        q,
+        limit,
+      ),
     });
   }),
 ];

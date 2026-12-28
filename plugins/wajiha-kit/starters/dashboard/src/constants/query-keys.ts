@@ -16,7 +16,6 @@ export const qk = {
   directory: {
     all: ['directory'] as const,
     entry: (id: string) => ['directory', id] as const,
-    roles: (q: string) => ['directory', 'roles', q] as const,
     search: (kind: string, q: string) =>
       ['directory', 'search', kind, q] as const,
   },

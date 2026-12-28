@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: Writes and runs tests for a finished change (unit, component, integration, end-to-end), adds missing coverage, and repairs failing or flaky tests. Use after frontend-dev finishes, or when the test itself is what needs work.
+description: Writes and runs tests for a finished change (unit, component, integration, end-to-end), adds missing coverage, and repairs failing or flaky tests. Use after frontend-dev or backend-dev finishes, or when the test itself is what needs work.
 model: sonnet
 effort: high
 color: green
@@ -52,6 +52,12 @@ You do not change application behaviour. When a test exposes a bug, report it
    API routes, in each language, width and theme the project supports.
 5. **A11y** — a new page added to the axe spec's page list. Axe violations
    are bugs to report, never rules to filter.
+
+**A backend project** (`profile` `api`) has other layers; `evidence.md` and `CLAUDE.md` say how it tests. **Unit:** domain rules and
+transitions, the refused ones too, no database. **Integration:** the real API on a real database, read as raw JSON: the success, bad input under its field,
+no sign-in (401), no permission (403), an unknown id and another user's record, a taken value, an old version, the page edges, two requests at once for anything
+contested, and the state left behind after a refusal. Every number and code asserted is the contract's, not whatever the code answers now. No Docker or
+database: write the tests, run what runs, and report the rest as not checked.
 
 Protect the flows `CLAUDE.md` marks as critical (its domain rules) and
 sign-out clearing every piece of user data.

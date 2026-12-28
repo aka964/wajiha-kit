@@ -22,7 +22,8 @@ export type GlobalSearchGroup =
   | 'warehouses'
   | 'suppliers'
   | 'categories'
-  | 'units';
+  | 'units'
+  | 'users';
 
 export interface GlobalSearchOption {
   id: string;
@@ -40,7 +41,10 @@ export interface SearchHit {
   isActive: boolean | null;
 }
 
-export type GlobalSearchResponse = Record<GlobalSearchGroup, SearchHit[]>;
+/** A group is missing when the backend has no such record, empty when nothing matches. */
+export type GlobalSearchResponse = Partial<
+  Record<GlobalSearchGroup, SearchHit[] | null>
+>;
 
 export type GlobalSearchStatus = 'loading' | 'error' | 'empty' | 'results';
 
@@ -59,7 +63,8 @@ export type NotificationTarget =
   | { to: '/warehouses' }
   | { to: '/suppliers' }
   | { to: '/categories' }
-  | { to: '/units-of-measure' };
+  | { to: '/units-of-measure' }
+  | { to: '/users' };
 
 export interface NotificationsMenuState {
   isOpen: boolean;

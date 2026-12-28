@@ -1,17 +1,22 @@
 {
   "settings": {
     "title": "Settings",
-    "subtitle": "Your own details. Other users see your name.",
+    "subtitle": "Your account. Other users see your name.",
     "profileTitle": "Profile",
     "name": "Name",
-    "email": "E-mail",
-    "jobTitle": "Job title",
-    "saved": "Profile saved.",
-    "loadError": "Your profile could not be loaded.",
+    "saved": "Name saved.",
+    "loadError": "Your account could not be loaded.",
     "nameRequired": "Enter your name",
-    "nameMax": "The name can be at most 120 characters",
-    "emailMax": "The e-mail can be at most 150 characters",
-    "emailInvalid": "Enter a valid e-mail address",
-    "jobTitleMax": "The job title can be at most 120 characters"
+    "nameMax": "The name can be at most 150 characters",
+    "passwordTitle": "Change password",
+    "passwordHint": "You will be signed out everywhere and sign in again with the new password.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat the new password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed. Sign in with the new one.",
+    "currentPasswordRequired": "Enter your current password",
+    "passwordLength": "Use 10 to 128 characters",
+    "passwordMismatch": "The two passwords differ"
   }
 }

@@ -113,6 +113,19 @@ public sealed class AuthController(IOptions<AuthOptions> options) : ControllerBa
             : throw new DomainException(ErrorKind.Unauthenticated, ErrorCodes.Unauthenticated);
     }
 
+    /// <summary>Change my name</summary>
+    /// <remarks>The name others see. The user name and the role are an administrator's to change.</remarks>
+    [HttpPut("/v1/me", Name = "renameMe")]
+    public async Task<ActionResult<MeResponse>> Rename(
+        RenameSelfRequest request,
+        [FromServices] RenameSelf rename,
+        [FromServices] IUserRepository users,
+        CancellationToken cancellationToken)
+    {
+        await rename.HandleAsync(User.Id(), request.DisplayName, cancellationToken);
+        return await Me(users, cancellationToken);
+    }
+
     private string? SentToken(RefreshTokenRequest? request) =>
         UseCookie ? Request.Cookies[RefreshCookie] : request?.RefreshToken;
 
@@ -137,10 +150,4 @@ public sealed class AuthController(IOptions<AuthOptions> options) : ControllerBa
         SameSite = SameSiteMode.Strict,
         Path = "/v1/auth",
     };
-}
-
-internal static class CurrentUser
-{
-    /// <summary>The caller, from the verified token. Never from anything the request says.</summary>
-    public static Guid Id(this ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue(TokenClaims.UserId)!);
 }

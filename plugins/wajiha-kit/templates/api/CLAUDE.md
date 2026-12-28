@@ -54,6 +54,8 @@ names follow the project.
 
 - A non-trivial change (an endpoint or its contract, a migration, messaging, access or personal data, more than one
   layer) gets a short plan first and waits for a yes. A trivial one is done directly.
+- A larger piece can go to the `backend-dev` agent, its tests to `test-engineer`, and a change to access, sessions or personal data to
+  `backend-security-reviewer`.
 - Implement with `task` for a new task and `verify` before saying done. The gate asks `backend-reviewer` for a review
   when the checks pass; every blocker is fixed inside the plan.
 - The report carries the requirements table of `evidence.md` for a non-trivial change, and stays short for a trivial one.

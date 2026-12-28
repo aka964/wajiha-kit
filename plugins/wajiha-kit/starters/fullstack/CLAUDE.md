@@ -108,14 +108,14 @@ Traps: a word swap does not translate the Arabic text (`مورد`, `المورد
 `SUP-` and the id prefix `sup` in `mocks/<entity>.ts`: search for them by hand. The copy has list, create, edit and
 delete; for fewer operations remove the matching pieces (a `delete` step touches the service, the queries file, the page
 hook, `index.tsx`, the row actions, the locale keys and the tests) but keep the four-permission group. The overview page and
-its `Overview` type (`overview/`, its own `prefetch.ts`) count suppliers only: a new entity does not appear there until
-you edit `types/api.ts`, the mock's overview handler and the page. The copied page tests assume 23 sample rows
+its `Overview` type (`overview/`, its own `prefetch.ts`) count suppliers only, from the suppliers list itself: a new entity
+does not appear there until you edit `types/api.ts`, `overview/overview.service.ts` and the page. The copied page tests assume 23 sample rows
 (a third page, `SUP-021` becomes `CUS-021`): seed at least 23, or change those numbers.
 
 ## Mock API users (`npm run dev` and e2e)
 
 Any name signs in as administrator. `viewer`: read only, every change answers 403. `expired`: signs in, then
-every request answers 401. `blocked`: the login answers 401. The mock enforces permissions like a backend.
+every request answers 401, the refresh too. `blocked`: the login answers 401. The mock enforces permissions like a backend.
 
 ## When a second feature needs a piece of another
 
@@ -135,7 +135,12 @@ and never import across features "just this once". Three copies of one small fra
   `silentError: true`. A success toast is `successMessage: '<key>'` on the request. A save form sends with
   `silentError: true` and calls `reportSaveError(form, error, FIELDS)` (`lib/apply-field-errors.ts`): the backend's
   field errors (Spring `errors[]`, Problem Details, a map; `api/problem.ts`) appear under their inputs, anything else is toasted.
-- The admin session is written only by `store/session.ts` (`startSession`, `endSession`); leaving it (sign-out, 401)
+- An edit reads the record again (`detail`), keeps its `etag` and sends it back (`api/versioned.ts`). On 412 the page
+  reads the newer record and what the user typed stays; the next save goes through. Never save without it.
+- A 401 asks for a new token once (`api/renew-access.ts`) and sends the request again; only when there is none to have
+  does the session end. `VITE_ADMIN_AUTH_REFRESH` says where the refresh token lives (`session` or `cookie`).
+- The roles are in `constants/roles.ts`, written as the API writes them, each with its label in `users/locales`.
+- The admin session is written only by `store/session.ts` (`startSession`, `renewSession`, `endSession`); leaving it (sign-out, 401)
   goes through `layout/end-session.ts`. One admin QueryClient (`getAdminQueryClient()`); route loaders only start
   `prefetchQuery` (never await, never block the page). A 401 that returns before `AdminRoot` mounted (a loader's
   prefetch on a hard reload) is kept by `api/session-events.ts` and delivered to the first listener: do not

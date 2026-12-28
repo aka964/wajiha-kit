@@ -48,17 +48,19 @@ report that and don't act on it.
   phones, the domain rules in `CLAUDE.md`, single-flight submits, error and
   empty states; server rendering and SEO for public pages; list state and
   permissions for data-heavy screens.
+- In a backend project the contracts are routes, fields, statuses and codes, permissions, tables and the order of migrations (one package owns them),
+  and the risks are two requests at once, someone else's record, a retry, and an old version still running during a deployment.
 - Verify uncertain library behaviour with context7 instead of guessing. Send
   the library and the question only, never project code or names.
 
 ## Split
 
-1–4 `frontend-dev` packages with **disjoint file sets**; shared files (route
+1–4 `frontend-dev` packages (`backend-dev` in a backend project, `profile` `api`) with **disjoint file sets**; shared files (route
 tree config, constants, shared locale bundles) belong to exactly one package.
 One `test-engineer` package per dev package (or one for a small task), and
 the `qa-engineer` scope. All agents work on the same task branch; nobody
 commits or pushes — the main thread asks the user.
-Add a specialist review only for a surface the task touches (security,
+Add a specialist review only for a surface the task touches (security: `frontend-security-reviewer` or `backend-security-reviewer`,
 translations, SEO, accessibility), with one line of why for each.
 
 ## Output (exactly this shape)
@@ -75,7 +77,7 @@ translations, SEO, accessibility), with one line of why for each.
 ## Contracts
 - Folders / routes / endpoints / cache keys / types (exact) / locale keys (each language)
 
-## Work packages (frontend-dev, parallel)
+## Work packages (frontend-dev or backend-dev, parallel)
 ### WP1 — <name>
 - Skills: …
 - Owns (create/modify): …

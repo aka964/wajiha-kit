@@ -15,6 +15,7 @@ import {
   boolParam,
   fail,
   intParam,
+  isStale,
   matches,
   noContent,
   notFound,
@@ -25,8 +26,10 @@ import {
   readJson,
   sameCode,
   sortBy,
+  staleVersion,
   textParam,
   validationProblem,
+  versioned,
 } from '../core';
 import { newId } from '../seed/base';
 import { suppliers } from '../seed/suppliers';
@@ -36,6 +39,10 @@ const SORTABLE = {
   name: (row: SupplierResponse) => row.name,
   createdAt: (row: SupplierResponse) => row.createdAt,
 };
+
+/** The record's version: its content, so any change gives a new one. */
+const versionOf = (row: SupplierResponse) =>
+  encodeURIComponent(JSON.stringify(row));
 
 /** A malformed body (readJson returns {}) must fail validation, not throw. */
 function text(value: unknown): string {
@@ -122,7 +129,9 @@ export const supplierHandlers = [
     api(endpoints.suppliers.detail(':id')),
     async ({ params, request }) => {
       const supplier = suppliers.find((s) => s.id === param(params, 'id'));
-      return supplier ? ok(supplier) : notFound(request);
+      return supplier
+        ? versioned({ ...supplier }, versionOf(supplier))
+        : notFound(request);
     },
   ),
 
@@ -133,13 +142,16 @@ export const supplierHandlers = [
       if (!supplier) {
         return notFound(request);
       }
+      if (isStale(request, versionOf(supplier))) {
+        return staleVersion(request);
+      }
       const body = await readJson<SupplierRequest>(request);
       const invalid = validate(request, body, supplier.id);
       if (invalid) {
         return invalid;
       }
       Object.assign(supplier, { ...toRecord(body), updatedAt: nowIso() });
-      return ok(supplier);
+      return versioned({ ...supplier }, versionOf(supplier));
     },
   ),
 

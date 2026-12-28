@@ -19,8 +19,9 @@ the same flow: service, queries file, page hook.
 
 - `axios` is imported only in `src/features/admin/api`. Paths come from `api/endpoints.ts`, query keys from
   `api/query-keys.ts` (`qk.<resource>`). Shapes come from `types/api.ts`; the mock and a real backend both match it.
-- `privateApi` adds `Authorization: Bearer <token>` and `Accept-Language`. A 401 that carried the CURRENT session
-  clears it and calls `emitSessionExpired()`; `AdminRoot` listens and navigates to login with `reason=expired`.
+- `privateApi` adds `Authorization: Bearer <token>` and `Accept-Language`. A 401 gets a new token once
+  (`api/renew-access.ts`: requests that fail together share one refresh) and the request is sent again. When there is none
+  to have, a 401 that carried the CURRENT session clears it and calls `emitSessionExpired()`; `AdminRoot` listens and navigates to login with `reason=expired`.
   The API layer never imports the router or any UI. `AdminRoot` may not be mounted yet: on a hard reload a route
   loader's prefetch sends its request first and its 401 can come back before the listener exists. So
   `api/session-events.ts` keeps an expiry nobody heard and hands it, once, to the first listener that subscribes

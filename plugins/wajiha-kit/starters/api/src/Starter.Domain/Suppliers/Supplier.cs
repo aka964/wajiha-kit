@@ -1,7 +1,7 @@
 namespace Starter.Domain.Suppliers;
 
 /// <summary>The reference entity: copy its shape for a new one, then delete it.</summary>
-public sealed class Supplier
+public sealed class Supplier : IRecord
 {
     private Supplier()
     {
@@ -12,6 +12,8 @@ public sealed class Supplier
     public string Code { get; private set; } = null!;
 
     public string Name { get; private set; } = null!;
+
+    string IRecord.RecordName => Name;
 
     public string? ContactName { get; private set; }
 

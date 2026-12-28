@@ -7,6 +7,7 @@ import { endSession, startSession } from './session';
 
 const LOGIN: LoginResponse = {
   accessToken: 'token-1',
+  refreshToken: 'refresh-1',
   user: { id: 'u1', username: 'sara', name: 'Sara' },
   roles: [SUPER_ROLE],
   permissions: ['supplier:read'],
@@ -15,7 +16,11 @@ const LOGIN: LoginResponse = {
 describe('the admin session', () => {
   it('startSession stores the user, the token and the rights together', () => {
     startSession(LOGIN);
-    expect(useAuthStore.getState()).toMatchObject({ user: LOGIN.user, accessToken: 'token-1' });
+    expect(useAuthStore.getState()).toMatchObject({
+      user: LOGIN.user,
+      accessToken: 'token-1',
+      refreshToken: 'refresh-1',
+    });
     expect(usePermissionStore.getState()).toMatchObject({
       roles: [SUPER_ROLE],
       permissions: ['supplier:read'],
@@ -25,7 +30,11 @@ describe('the admin session', () => {
   it('endSession forgets all of it, the rights too', () => {
     startSession(LOGIN);
     endSession();
-    expect(useAuthStore.getState()).toMatchObject({ user: null, accessToken: null });
+    expect(useAuthStore.getState()).toMatchObject({
+      user: null,
+      accessToken: null,
+      refreshToken: null,
+    });
     expect(usePermissionStore.getState()).toMatchObject({ roles: [], permissions: [] });
   });
 
@@ -45,7 +54,7 @@ describe('the admin session', () => {
     startSession(LOGIN);
     const auth: unknown = JSON.parse(window.sessionStorage.getItem('admin-auth') ?? '{}');
     const rights: unknown = JSON.parse(window.sessionStorage.getItem('admin-permissions') ?? '{}');
-    expect(auth).toMatchObject({ version: 1 });
-    expect(rights).toMatchObject({ version: 1 });
+    expect(auth).toMatchObject({ version: 2 });
+    expect(rights).toMatchObject({ version: 2 });
   });
 });

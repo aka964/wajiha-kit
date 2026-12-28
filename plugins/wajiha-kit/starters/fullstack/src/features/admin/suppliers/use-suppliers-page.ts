@@ -15,6 +15,7 @@ import { SUPPLIERS_PAGE_SIZE, suppliersListParams, type SuppliersSearch } from '
 import {
   useCreateSupplier,
   useDeleteSupplier,
+  useSupplier,
   useSuppliersList,
   useUpdateSupplier,
 } from './use-supplier-queries';
@@ -125,6 +126,14 @@ export function useSuppliersPage({ search, onSearchChange }: SuppliersPageProps)
     resolver: zodResolver(supplierSchema),
     defaultValues: EMPTY_SUPPLIER,
   });
+  // The dialog shows the row at once and follows the record when it arrives; what the user typed stays.
+  const record = useSupplier(dialogOpen && editing !== null ? editing.id : null);
+  const { reset } = form;
+  useEffect(() => {
+    if (record.data !== undefined) {
+      reset(toSupplierFormValues(record.data), { keepDirtyValues: true });
+    }
+  }, [record.data, reset]);
   const create = useCreateSupplier();
   const update = useUpdateSupplier();
 
@@ -150,6 +159,10 @@ export function useSuppliersPage({ search, onSearchChange }: SuppliersPageProps)
   // The dialog stays open on an error: the backend's field errors appear under the inputs.
   const onError = (error: unknown) => {
     reportSaveError(form, error, SUPPLIER_FIELDS);
+    if (errorStatus(error) === 412) {
+      // Someone saved first: read the newer record, so the next save starts from it.
+      void record.refetch();
+    }
   };
 
   const submit = form.handleSubmit((values) => {
@@ -157,7 +170,10 @@ export function useSuppliersPage({ search, onSearchChange }: SuppliersPageProps)
     if (editing === null) {
       create.mutate(payload, { onSuccess: closeDialog, onError });
     } else {
-      update.mutate({ id: editing.id, payload }, { onSuccess: closeDialog, onError });
+      update.mutate(
+        { id: editing.id, payload, etag: record.data?.etag ?? null },
+        { onSuccess: closeDialog, onError },
+      );
     }
   });
 
@@ -198,6 +214,8 @@ export function useSuppliersPage({ search, onSearchChange }: SuppliersPageProps)
       isEditing: editing !== null,
       form,
       isPending: create.isPending || update.isPending,
+      /** Nothing is saved before the record, and with it its version, is here. */
+      isReady: editing === null || record.data !== undefined,
       openCreate,
       openEdit,
       onOpenChange: setDialogOpen,

@@ -89,8 +89,6 @@ export const handlers = [
 
   http.get(api(endpoints.workspace.detail), () => HttpResponse.json(workspace)),
 
-  http.get(api(endpoints.directory.roles), () => HttpResponse.json([])),
-
   http.post(api(endpoints.directory.resolve), () => HttpResponse.json([])),
 
   http.get(api(endpoints.directory.search), () => HttpResponse.json([])),

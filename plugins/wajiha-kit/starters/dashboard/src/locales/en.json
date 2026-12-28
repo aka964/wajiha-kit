@@ -291,7 +291,8 @@
       "warehouses": "Warehouses",
       "suppliers": "Suppliers",
       "categories": "Categories",
-      "units": "Units of measure"
+      "units": "Units of measure",
+      "users": "Users"
     }
   },
   "notifications": {
@@ -334,7 +335,9 @@
       "LOCATION": "Location",
       "UNIT_OF_MEASURE": "Unit of measure",
       "WAREHOUSE": "Warehouse",
-      "WAREHOUSE_USER": "Warehouse member"
+      "WAREHOUSE_USER": "Warehouse member",
+      "SUPPLIER": "Supplier",
+      "USER": "User"
     },
     "description": "Who changed what, newest first"
   },

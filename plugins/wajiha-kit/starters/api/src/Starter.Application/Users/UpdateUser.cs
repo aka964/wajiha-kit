@@ -18,7 +18,7 @@ public sealed class UpdateUser(UserManager manager, IRefreshTokenRepository refr
         unitOfWork.InTransactionAsync(
             async () =>
             {
-                var user = await manager.LoadAsync(managerId, id, cancellationToken);
+                var (_, user) = await manager.LoadAsync(managerId, id, cancellationToken);
                 if (expectedVersion is { } version && version != user.Version)
                 {
                     throw new DomainException(ErrorKind.Stale, ErrorCodes.StaleVersion);

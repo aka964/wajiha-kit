@@ -1,7 +1,7 @@
 namespace Starter.Domain.Users;
 
 /// <summary>Someone who can sign in.</summary>
-public sealed class User
+public sealed class User : IRecord
 {
     public const int UsernameMaxLength = 100;
     public const int NameMaxLength = 150;
@@ -21,6 +21,8 @@ public sealed class User
     public string Username { get; private set; } = null!;
 
     public string Name { get; private set; } = null!;
+
+    string IRecord.RecordName => Name;
 
     public string PasswordHash { get; private set; } = null!;
 

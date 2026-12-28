@@ -1,4 +1,5 @@
 import { privateApi } from '@/api/client/private/private';
+import { ifMatch, withVersion, type Versioned } from '@/api/versioned';
 import { endpoints } from '@/constants/api';
 import type { ResetPasswordRequest } from '@/types/api/users';
 import { toBackendSort } from '@/utils/table-state';
@@ -49,14 +50,16 @@ export async function fetchUsers(
   return data;
 }
 
+/** With its version: a save sends it back, so nobody overwrites what someone else changed meanwhile. */
 export async function fetchUser(
   id: string,
   options?: RequestOptions,
-): Promise<UserRow> {
-  const { data } = await privateApi.get<UserRow>(endpoints.users.detail(id), {
-    signal: options?.signal,
-  });
-  return data;
+): Promise<Versioned<UserRow>> {
+  return withVersion(
+    await privateApi.get<UserRow>(endpoints.users.detail(id), {
+      signal: options?.signal,
+    }),
+  );
 }
 
 export async function createUser(payload: NewUserPayload): Promise<UserRow> {
@@ -71,11 +74,12 @@ export async function createUser(payload: NewUserPayload): Promise<UserRow> {
 export async function updateUser(
   id: string,
   payload: UserPayload,
+  etag: string | null,
 ): Promise<UserRow> {
   const { data } = await privateApi.put<UserRow>(
     endpoints.users.update(id),
     payload,
-    { successMessage: 'users.messages.updated' },
+    { successMessage: 'users.messages.updated', ...ifMatch(etag) },
   );
   return data;
 }

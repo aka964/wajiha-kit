@@ -17,6 +17,8 @@ export function getNotificationTarget(
       return { to: '/categories' };
     case 'UNIT_OF_MEASURE':
       return { to: '/units-of-measure' };
+    case 'USER':
+      return { to: '/users' };
     default:
       return null;
   }

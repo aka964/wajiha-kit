@@ -37,7 +37,8 @@ None: the Spec axis reports "no spec available".
 
 ## 3. Run the axes in parallel (fresh context each)
 
-**Standards** — spawn the `frontend-reviewer` agent with the diff commands
+**Standards** — spawn the `frontend-reviewer` agent (a backend project, `profile` `api`: `backend-reviewer`, whose own
+checklist replaces the React and smell notes here) with the diff commands
 above. Its brief: the repo's standards are `CLAUDE.md` and
 `.claude/rules/*.md` (`quality-bar.md` first), plus any structure doc
 `CLAUDE.md` points to. In a React project, performance from the
@@ -55,13 +56,14 @@ judgement calls. Under 500 words, but no blocking finding dropped for length.
 text. Brief: report (a) requirements missing or partial, (b) behaviour nobody
 asked for (scope creep, deleted UI that was only meant to change), (c)
 requirements that look implemented but wrong, (d) strings missing in one of
-the project's languages, (e) Figma mismatches when a frame is linked. Quote
+the project's languages, (e) in a backend, a status, code, limit or rule nobody specified, and in a frontend Figma mismatches when a frame is linked. Quote
 the spec line for each. Under 400 words.
 
 **Specialists** — only for a surface the diff really touches, and say which and
 why: `frontend-security-reviewer` (auth, redirects, env, headers, server code),
 `i18n-rtl-reviewer` (text or direction, in a project with several languages or
-an RTL one), `seo-auditor` (an indexable page), `accessibility-auditor` (new or
+an RTL one), `backend-security-reviewer` (a backend: sign-in, permissions, a record someone owns, uploads, personal data, outgoing calls,
+deployment), `seo-auditor` (an indexable page), `accessibility-auditor` (new or
 reworked interactive UI). Most diffs need none.
 
 ## 4. Report

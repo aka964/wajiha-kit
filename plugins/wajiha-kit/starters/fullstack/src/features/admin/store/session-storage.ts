@@ -4,7 +4,7 @@ import { createJSONStorage, type PersistStorage } from 'zustand/middleware';
  * Bump when the stored shape of EITHER session store changes. A store saved under another version (or
  * under none: older starters wrote no version) is not migrated: it is erased, and the user signs in again.
  */
-export const SESSION_STORE_VERSION = 1;
+export const SESSION_STORE_VERSION = 2;
 
 /** The two sessionStorage keys of the admin session (auth-store, permission-store). */
 export const SESSION_KEYS = ['admin-auth', 'admin-permissions'] as const;

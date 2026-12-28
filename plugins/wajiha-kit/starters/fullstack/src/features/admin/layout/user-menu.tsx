@@ -24,8 +24,8 @@ export function UserMenu({ locale }: { locale: Locale }) {
   const user = useAuthStore((state) => state.user);
 
   const signOut = () => {
-    // Read the token before the session is cleared: the request must still identify it.
-    void logout(useAuthStore.getState().accessToken);
+    // Read the tokens before the session is cleared: the request must still identify it.
+    void logout(useAuthStore.getState());
     endSession();
   };
 

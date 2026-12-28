@@ -16,7 +16,7 @@ export function useSettingsPage() {
 
   useEffect(() => {
     if (profile.data !== undefined) {
-      reset(profile.data);
+      reset({ displayName: profile.data.displayName });
     }
   }, [profile.data, reset]);
 

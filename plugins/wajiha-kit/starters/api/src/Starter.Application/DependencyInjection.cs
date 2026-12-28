@@ -13,6 +13,7 @@ public static class DependencyInjection
         .AddScoped<RefreshSession>()
         .AddScoped<SignOut>()
         .AddScoped<ChangePassword>()
+        .AddScoped<RenameSelf>()
         .AddScoped<UserManager>()
         .AddScoped<CreateUser>()
         .AddScoped<UpdateUser>()

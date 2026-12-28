@@ -1,17 +1,19 @@
-import { privateApi } from '../api/client';
+import { publicApi, usesRefreshCookie } from '../api/client';
 import { endpoints } from '../api/endpoints';
 
+export type EndedSession = { accessToken: string | null; refreshToken: string | null };
+
 /**
- * Tells the backend the session is over. The token is passed explicitly: the request interceptor reads
- * it when the request is SENT, which is after the local session was cleared, and a real backend can only
- * revoke a session it can identify. Failing is fine (the local session is gone either way), so it never
- * throws and never toasts.
+ * Tells the backend the session is over. The tokens are passed explicitly: the local session is already cleared
+ * when the request is sent, and a backend can only end a session it can identify. Failing is fine (the local
+ * session is gone either way), so it never throws and never toasts.
  */
-export async function logout(token: string | null): Promise<void> {
+export async function logout({ accessToken, refreshToken }: EndedSession): Promise<void> {
   try {
-    await privateApi.post(endpoints.auth.logout, null, {
+    await publicApi.post(endpoints.auth.logout, refreshToken === null ? null : { refreshToken }, {
       silentError: true,
-      ...(token === null ? {} : { headers: { Authorization: `Bearer ${token}` } }),
+      withCredentials: usesRefreshCookie,
+      ...(accessToken === null ? {} : { headers: { Authorization: `Bearer ${accessToken}` } }),
     });
   } catch {
     // Nothing to do: see above.

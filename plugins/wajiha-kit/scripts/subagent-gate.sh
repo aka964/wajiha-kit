@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SubagentStop: when frontend-dev, test-engineer or refactor-architect reports back, the typecheck must pass first.
+# SubagentStop: when frontend-dev, backend-dev, test-engineer or refactor-architect reports back, the typecheck must pass first.
 # refactor-architect is gated only when it changed source (SubagentStart records where it began: a plan is no edit),
 # and nobody is gated in read-only mode. A failure
 # keeps that agent working with the errors as its next instruction, so broken code never reaches the main
@@ -12,7 +12,7 @@ hook_read_input
 AGENT="$(hook_field '.agent_type')"
 AGENT="${AGENT#wajiha-kit:}" # this plugin's agents may come with their scope; another plugin's are not ours
 case "$AGENT" in
-  frontend-dev | test-engineer | refactor-architect) ;;
+  frontend-dev | backend-dev | test-engineer | refactor-architect) ;;
   *) exit 0 ;;
 esac
 AGENT_ID="$(hook_field '.agent_id' | tr -cd 'A-Za-z0-9_-')"

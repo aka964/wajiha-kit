@@ -34,6 +34,19 @@ public class AuthTests(ApiFixture fixture)
         Assert.Equal("""["supplier:read"]""", me["permissions"]!.ToJsonString());
     }
 
+    [Fact]
+    public async Task Me_CanBeRenamed_AndNothingElse()
+    {
+        var username = await AddUserAsync();
+        var client = await fixture.SignedInAsync(username);
+
+        var renamed = await (await client.PutAsJsonAsync("/v1/me", new { displayName = " Sara ", role = "admin" })).ReadAsync(HttpStatusCode.OK);
+
+        Assert.Equal("Sara", renamed["displayName"]!.GetValue<string>());
+        Assert.Equal("""["viewer"]""", renamed["roles"]!.ToJsonString());
+        await (await client.PutAsJsonAsync("/v1/me", new { displayName = " " })).AssertProblemAsync(HttpStatusCode.BadRequest, "VALIDATION_FAILED", "displayName");
+    }
+
     [Theory]
     [InlineData(ApiFixture.ViewerUsername, "wrong-password")]
     [InlineData("nobody", ApiFixture.Password)]

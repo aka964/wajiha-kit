@@ -3,8 +3,10 @@ import { FormDialog } from '@/components/dialog/form-dialog';
 import { SwitchField } from '@/components/fields/switch-field';
 import { TextField } from '@/components/fields/text-field';
 import { TextareaField } from '@/components/fields/textarea-field';
+import { AuditLogButton } from '@/components/shared/audit-log-button';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AUDIT_ENTITY } from '@/constants/audit-entities';
 import {
   useSupplierFormDialog,
   type SupplierDialogState,
@@ -41,6 +43,15 @@ export function SupplierFormDialog({ mode, onClose }: SupplierFormDialogProps) {
         submitLabel={t('suppliers.dialog.save')}
         cancelLabel={t('common.cancel')}
         onSubmit={dialog.submit}
+        footerExtra={
+          mode.kind === 'edit' ? (
+            <AuditLogButton
+              entity={AUDIT_ENTITY.supplier}
+              entityId={mode.supplierId}
+              variant="ghost"
+            />
+          ) : null
+        }
       >
         {dialog.isLoading ? (
           <div

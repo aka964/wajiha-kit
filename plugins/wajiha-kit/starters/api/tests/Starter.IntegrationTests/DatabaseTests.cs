@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
+using Starter.Application.Common;
 using Starter.Infrastructure.Persistence;
 
 namespace Starter.IntegrationTests;
@@ -28,7 +29,7 @@ public class DatabaseTests(ApiFixture fixture)
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(new Npgsql.NpgsqlConnectionStringBuilder(connection) { Database = name }.ConnectionString)
             .UseSnakeCaseNamingConvention()
-            .Options);
+            .Options, new Nobody(), TimeProvider.System);
         try
         {
             var migrator = db.GetService<IMigrator>();
@@ -41,5 +42,10 @@ public class DatabaseTests(ApiFixture fixture)
         {
             await db.Database.EnsureDeletedAsync();
         }
+    }
+
+    private sealed class Nobody : ICaller
+    {
+        public Guid? UserId => null;
     }
 }

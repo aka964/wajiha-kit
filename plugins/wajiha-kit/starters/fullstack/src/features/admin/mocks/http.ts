@@ -50,12 +50,46 @@ export async function fail(
   );
 }
 
+/** One record with its version (its content, so any change gives a new one), as the API sends it. */
+export async function versioned(row: object): Promise<Response> {
+  await wait();
+  return HttpResponse.json(row as JsonBodyType, { headers: { ETag: versionOf(row) } });
+}
+
+const versionOf = (row: object): string => `"${encodeURIComponent(JSON.stringify(row))}"`;
+
+/** The answer to a save that started from an older version (If-Match), or undefined when it may go on. */
+export function stale(request: Request, row: object): Promise<Response> | undefined {
+  const expected = request.headers.get('If-Match');
+  return expected === null || expected === versionOf(row)
+    ? undefined
+    : fail(request, 412, {
+        ar: 'غيّر شخص آخر هذا السجل. راجع القيم ثم احفظ مجدداً',
+        en: 'Someone else changed this record. Check the values and save again',
+      });
+}
+
 /** The token carries the demo user's role, so the mock can tell users apart: mock-token-<role>-<random>. */
 export type MockRole = 'admin' | 'viewer' | 'expired';
 const TOKEN_PREFIX = 'mock-token-';
 
 export function tokenFor(role: MockRole): string {
   return `${TOKEN_PREFIX}${role}-${crypto.randomUUID()}`;
+}
+
+const REFRESH_PREFIX = 'mock-refresh-';
+
+export function refreshTokenFor(role: MockRole): string {
+  return `${REFRESH_PREFIX}${role}-${crypto.randomUUID()}`;
+}
+
+/** Who a refresh token belongs to. The "expired" user has none that works: that is the "session ended" path. */
+export function refreshableRole(token: string): MockRole | undefined {
+  if (!token.startsWith(REFRESH_PREFIX)) {
+    return undefined;
+  }
+  const role = token.slice(REFRESH_PREFIX.length).split('-')[0];
+  return role === 'admin' || role === 'viewer' ? role : undefined;
 }
 
 function roleOf(request: Request): MockRole | undefined {

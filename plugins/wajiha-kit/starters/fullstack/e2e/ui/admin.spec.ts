@@ -161,6 +161,42 @@ test.describe('admin', () => {
     );
   });
 
+  test('settings: a new password signs the user out', async ({ page, open, localized, t }) => {
+    await open('/admin/settings');
+    await signIn(page, t);
+    const type = (key: string, value: string) =>
+      page.getByRole('textbox', { name: t(key), exact: true }).fill(value);
+    await type('settings.currentPassword', 'any-password');
+    await type('settings.newPassword', 'long-enough-1');
+    await type('settings.repeatPassword', 'long-enough-1');
+    await page.getByRole('button', { name: t('settings.changePassword') }).click();
+    await expect(page).toHaveURL(localized('/admin/login'));
+    await expect(page.getByText(t('settings.passwordChanged'))).toBeVisible();
+  });
+
+  test('users: an administrator adds one and stops one', async ({ page, open, t, isMobile }) => {
+    await open('/admin/users');
+    await signIn(page, t);
+    await page.getByRole('button', { name: t('users.create') }).click();
+    const dialog = page.getByRole('dialog');
+    const type = (key: string, value: string) =>
+      dialog.getByRole('textbox', { name: t(key), exact: true }).fill(value);
+    await type('users.fieldName', 'Sara Ahmed');
+    await type('users.fieldUsername', 'sara');
+    await type('users.fieldPassword', 'long-enough-1');
+    await dialog.getByRole('combobox').click();
+    await page.getByRole('option', { name: t('users.roleViewer') }).click();
+    await dialog.getByRole('button', { name: t('ui.save') }).click();
+    await expect(dialog).toBeHidden();
+    const row = page.getByRole('row').filter({ hasText: 'Sara Ahmed' });
+    await expect(row).toContainText(t('users.roleViewer'));
+
+    await rowAction(page, row, t, t('users.edit'), isMobile);
+    await dialog.getByRole('switch').click();
+    await dialog.getByRole('button', { name: t('ui.save') }).click();
+    await expect(row).toContainText(t('ui.inactive'));
+  });
+
   test('sign out ends the session', async ({ page, open, localized, t, isMobile }) => {
     test.skip(isMobile, 'the account menu is the same on phones; one run is enough');
     await open('/admin/login');
@@ -185,12 +221,12 @@ test.describe('admin', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
   });
 
-  test('login, overview, suppliers and settings pass axe', async ({ page, open, localized, t }) => {
+  test('login and every admin page pass axe', async ({ page, open, localized, t }) => {
     await open('/admin/login');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await axeBlocking(page)).toEqual([]);
     await signIn(page, t);
-    for (const path of ['/admin', '/admin/suppliers', '/admin/settings']) {
+    for (const path of ['/admin', '/admin/suppliers', '/admin/users', '/admin/settings']) {
       await page.goto(localized(path));
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);

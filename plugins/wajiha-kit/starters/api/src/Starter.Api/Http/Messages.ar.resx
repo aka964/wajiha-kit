@@ -12,7 +12,7 @@
   <data name="UNSUPPORTED_MEDIA_TYPE" xml:space="preserve"><value>أرسل الطلب بصيغة JSON.</value></data>
   <data name="PAYLOAD_TOO_LARGE" xml:space="preserve"><value>حجم الطلب أكبر من المسموح.</value></data>
   <data name="TOO_MANY_REQUESTS" xml:space="preserve"><value>محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.</value></data>
-  <data name="STALE_VERSION" xml:space="preserve"><value>تغيّر هذا السجل منذ أن فتحته. أعد تحميله ثم حاول مجدداً.</value></data>
+  <data name="STALE_VERSION" xml:space="preserve"><value>غيّر شخص آخر هذا السجل منذ أن فتحته. راجع آخر القيم ثم احفظ مجدداً.</value></data>
   <data name="UNEXPECTED" xml:space="preserve"><value>حدث خطأ من جهتنا. حاول مرة أخرى لاحقاً.</value></data>
   <data name="INVALID_CREDENTIALS" xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة، أو المحاولات كثيرة. أعد المحاولة بعد دقائق.</value></data>
   <data name="INVALID_REFRESH_TOKEN" xml:space="preserve"><value>انتهت جلستك. سجّل الدخول من جديد.</value></data>
@@ -23,6 +23,11 @@
   <data name="CANNOT_RESET_OWN_PASSWORD" xml:space="preserve"><value>غيّر كلمة مرورك من قائمة الحساب.</value></data>
   <data name="SUPPLIER_NOT_FOUND" xml:space="preserve"><value>المورد غير موجود.</value></data>
   <data name="SUPPLIER_CODE_TAKEN" xml:space="preserve"><value>رمز المورد مستخدم مسبقاً.</value></data>
+  <data name="NOTIFICATION_NOT_FOUND" xml:space="preserve"><value>الإشعار غير موجود.</value></data>
+  <data name="NOTICE_PASSWORD_RESET" xml:space="preserve"><value>أُعيد تعيين كلمة مرورك</value></data>
+  <data name="NOTICE_PASSWORD_RESET_TEXT" xml:space="preserve"><value>وضع {0} لك كلمة مرور جديدة. غيّرها من قائمة الحساب.</value></data>
+  <data name="NOTICE_SUPPLIER_STOPPED" xml:space="preserve"><value>أُوقف مورد</value></data>
+  <data name="NOTICE_SUPPLIER_STOPPED_TEXT" xml:space="preserve"><value>لن يظهر {0} في الأعمال الجديدة.</value></data>
   <data name="Required" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
   <data name="TooLong" xml:space="preserve"><value>يجب ألا يتجاوز {1} حرفاً.</value></data>
   <data name="LengthBetween" xml:space="preserve"><value>يجب أن يكون بين {2} و{1} حرفاً.</value></data>

@@ -9,6 +9,8 @@ import {
   normalize,
   ok,
   readJson,
+  stale,
+  versioned,
   wait,
   type FieldMessage,
   type Message,
@@ -20,6 +22,7 @@ export type CrudConfig<Row extends { id: string; updatedAt: string }, Body> = {
   endpoints: {
     list: string;
     create: string;
+    detail: (id: string) => string;
     update: (id: string) => string;
     remove: (id: string) => string;
   };
@@ -119,6 +122,15 @@ export function crudHandlers<Row extends { id: string; updatedAt: string }, Body
       return ok(row, 201);
     }),
 
+    http.get(api(config.endpoints.detail(':id')), async ({ params, request }) => {
+      const refused = await denied(request, permissions.read);
+      if (refused !== undefined) {
+        return refused;
+      }
+      const row = config.rows().find((item) => item.id === params['id']);
+      return row === undefined ? fail(request, 404, config.notFound) : versioned(row);
+    }),
+
     http.put(api(config.endpoints.update(':id')), async ({ params, request }) => {
       const refused = await denied(request, permissions.update);
       if (refused !== undefined) {
@@ -127,6 +139,10 @@ export function crudHandlers<Row extends { id: string; updatedAt: string }, Body
       const row = config.rows().find((item) => item.id === params['id']);
       if (row === undefined) {
         return fail(request, 404, config.notFound);
+      }
+      const outdated = stale(request, row);
+      if (outdated !== undefined) {
+        return outdated;
       }
       const body = await readJson<Body>(request);
       const invalid = config.invalid(body);
@@ -138,7 +154,7 @@ export function crudHandlers<Row extends { id: string; updatedAt: string }, Body
         return fail(request, 409, conflict);
       }
       Object.assign(row, config.toRow(body), { updatedAt: new Date().toISOString() });
-      return ok(row);
+      return versioned(row);
     }),
 
     http.delete(api(config.endpoints.remove(':id')), async ({ params, request }) => {

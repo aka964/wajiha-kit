@@ -92,7 +92,8 @@ nothing to them. So for "both":
    **Time zone:** `TimeZone` in `src/<Name>.Api/appsettings.json` is `UTC` in the foundation. Set the IANA name of where the users are (`Asia/Baghdad`): this machine's zone unless the
    request says another place, and name it in the report. Every rule about a day uses `clock.Today()`, never the server's own date.
    **Users:** `/v1/users` is part of the foundation and stays: the first administrator adds the others there. The roles the user named replace `viewer` in `Roles` (and its `All`), in
-   `UserFields.RolePattern`, in the dashboard's `src/constants/roles.ts` and in `shell.roles.*` of both languages.
+   `UserFields.RolePattern`, in the dashboard's `src/constants/roles.ts` and in `shell.roles.*` of both languages (fullstack: `src/features/admin/constants/roles.ts` and
+   `users/locales`).
 5. **Remove the reference entity**, as the end of that section says, with `Migrations/` made again as one `Initial` (`dotnet tool restore`, then `dotnet ef migrations add`).
    `grep -rni supplier src tests` finds nothing.
 6. **Green:** `dotnet build`, the unit tests, `docker compose up -d`, the integration tests with `UPDATE_OPENAPI=1`, then once more without it. No Docker: the integration tests
@@ -107,23 +108,24 @@ nothing to them. So for "both":
 - **Paths:** the API lives under `/v1`. Dashboard: every path of `src/constants/api.ts`, sign-in and `me` included (`v1/auth/login`, `/v1/me`). Fullstack: the paths stay, and
   the base URL ends in `/v1`.
 - **Permissions:** the strings of `x-permissions`, as they are.
-- **What the frontend asks for and this backend does not have.** Left alone, each one is a 404 and an error message on every page. For each: add the endpoint to the API first
-  (its shape is in the frontend's types), or take the piece out of the frontend. Say in the summary which.
-
-  | Frontend | Calls |
-  | --- | --- |
-  | dashboard, every page | `workspace` (the box above the menu), `notifications`, `search`, `directory` (user pickers) |
-  | dashboard, its pages | `overview/*` (home), `audit-log` |
-  | fullstack admin | `overview` (home), `profile` (settings) |
-
+- **The dashboard's frame is served:** workspace, notifications, search, the people picker, the change log and the home page's numbers are in the API. Each entity of the
+  user joins them by the lines that "Add an entity" of `api/CLAUDE.md` names; then add the same entity to the dashboard's search groups, notification targets, change-log
+  names and home cards ("Show the entity in search, notifications and the home page" in its `CLAUDE.md`). An entity left out of one side is an empty group or an unknown name.
+  Set `Workspace.Name` in `src/<Name>.Api/appsettings.json` to the project's name.
+- **The fullstack admin has no such frame.** Those paths of the API stay without a screen (`kit-build-check.sh` knows), and its home page counts from the list of the main entity.
+- **Two people, one record:** both reference features read the record again for its `ETag` and send `If-Match`. A copied feature keeps that.
 - **The connection** is already made by `kit-connect-api.sh` (step 3 above): the dashboard's `npm run dev` and the fullstack's `npm run dev:api` talk to
   the API of `../api`, not to the mock. Section 5 of `openapi-to-entities.md` (env lines for the user) and its limit of 8 entities do not apply here.
   The API already allows the web port; any other goes in `Cors:Origins`. The mocks stay for the tests.
 - The website foundation signs nobody in and reads no API: beside it the backend is only useful when the site really reads something from it.
   Say so before building both.
-- **Users:** the dashboard has the screen (`src/features/dashboard/users/`) and "change password" in the account menu: keep both. The fullstack admin has neither: build them from the
-  spec like any entity.
+- **Users:** the screen and "change password" are in both: `src/features/dashboard/users/` and the account menu, or `src/features/admin/users/` and the settings page. Keep them.
 - **Prove it together:** both running, sign in through the page, open one list, add a record, and see a taken code appear under its field.
+
+## Files for a server
+
+The copy brings `Dockerfile`, `compose.production.yaml`, `.env.example` and `.github/workflows/ci.yml`, already renamed. Setup deploys nothing and builds no image: say in the report that they are
+there and that "Before a deployment" of `api/CLAUDE.md` says what to fill in. `.env` on the server is the user's to write.
 
 ## Report
 

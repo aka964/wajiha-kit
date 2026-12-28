@@ -1,4 +1,5 @@
 import { privateApi } from '@/api/client/private/private';
+import { ifMatch, withVersion, type Versioned } from '@/api/versioned';
 import { endpoints } from '@/constants/api';
 import { toBackendSort } from '@/utils/table-state';
 import type {
@@ -45,15 +46,16 @@ export async function fetchSuppliers(
   return data;
 }
 
+/** With its version: a save sends it back, so nobody overwrites what someone else changed meanwhile. */
 export async function fetchSupplier(
   id: string,
   options?: RequestOptions,
-): Promise<SupplierDetail> {
-  const { data } = await privateApi.get<SupplierDetail>(
-    endpoints.suppliers.detail(id),
-    { signal: options?.signal },
+): Promise<Versioned<SupplierDetail>> {
+  return withVersion(
+    await privateApi.get<SupplierDetail>(endpoints.suppliers.detail(id), {
+      signal: options?.signal,
+    }),
   );
-  return data;
 }
 
 export async function createSupplier(
@@ -70,11 +72,12 @@ export async function createSupplier(
 export async function updateSupplier(
   id: string,
   payload: SupplierPayload,
+  etag: string | null,
 ): Promise<SupplierRow> {
   const { data } = await privateApi.put<SupplierRow>(
     endpoints.suppliers.update(id),
     payload,
-    { successMessage: 'suppliers.messages.updated' },
+    { successMessage: 'suppliers.messages.updated', ...ifMatch(etag) },
   );
   return data;
 }

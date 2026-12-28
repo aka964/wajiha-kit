@@ -1,5 +1,5 @@
 import type { IconComponent } from '@/components/ui/icons';
-import { Building2, Home, Settings } from '@/components/ui/icons';
+import { Building2, Home, Settings, Users } from '@/components/ui/icons';
 import type { FileRouteTypes } from '@/routeTree.gen';
 import { PERMS, type Permission } from '../constants/permissions';
 
@@ -30,6 +30,12 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     labelKey: 'admin.navSuppliers',
     icon: Building2,
     permission: PERMS.supplier.read,
+  },
+  {
+    to: '/$locale/admin/users',
+    labelKey: 'admin.navUsers',
+    icon: Users,
+    permission: PERMS.user.read,
   },
   { to: '/$locale/admin/settings', labelKey: 'admin.navSettings', icon: Settings },
 ];

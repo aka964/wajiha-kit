@@ -2,6 +2,7 @@ using System.Collections;
 using System.Globalization;
 using System.Resources;
 using Starter.Api.Http;
+using Starter.Application.Notifications;
 using Starter.Domain;
 
 namespace Starter.UnitTests;
@@ -18,6 +19,10 @@ public class MessagesTests
 
         Assert.Empty(codes.Except(KeysOf(language)));
     }
+
+    [Fact]
+    public void EveryNotice_HasATitleAndAText() =>
+        Assert.Empty(Notices.Kinds.SelectMany(kind => new[] { $"NOTICE_{kind}", $"NOTICE_{kind}_TEXT" }).Except(KeysOf("")));
 
     [Fact]
     public void BothLanguages_HaveTheSameMessages() => Assert.Equal(KeysOf("").Order(), KeysOf("ar").Order());

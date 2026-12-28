@@ -43,16 +43,20 @@ project's `attribution` setting. Git details: `.claude/rules/git.md`. The bar:
   `dash-*` skills) and the path rules that load with the files.
 - Strings in every shipped language together. Tests with the change. Fix a
   pattern everywhere it occurs (`scope.md`: grep, fix each, prove none are left).
-- Missing or wrong backend behaviour: say so (and offer `backend-request`),
+- **A backend project** (`profile` `api`): the order is domain, use case, data and migration, endpoint, tests, contract file, by "Add an entity" of
+  `CLAUDE.md` where it has one. Send a plan first for anything that changes behaviour, a contract or data, and wait for the yes. A rule the ticket
+  and the code do not establish is a question. A larger piece can go to the `backend-dev` agent, its tests to `test-engineer`.
+- Missing or wrong backend behaviour in a frontend project: say so (and offer `backend-request`),
   don't fake it in the frontend.
 
 ## 4. Verify
 
 Run the `verify` skill: typecheck, lint, tests, i18n (when locales changed),
-e2e (when a flow, route or layout changed), build, with the real numbers.
+e2e (when a flow, route or layout changed), build, with the real numbers. A backend has its own table there.
 For a visible change also check the page on `http://localhost:<devPort>`
 (`dev` skill) at phone and desktop width, in each of the project's languages and themes.
-On a non-trivial change, spawn the `frontend-reviewer` agent (or the `review`
+On a non-trivial change, spawn the `frontend-reviewer` agent (a backend: `backend-reviewer`, and `backend-security-reviewer` when access or personal data
+changed; or the `review`
 skill, which also starts a specialist when the diff touches security,
 translations, SEO or accessibility) and fix what it finds.
 

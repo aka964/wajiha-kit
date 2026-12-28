@@ -1,7 +1,7 @@
 import { useEffect, type ReactElement, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DataBadge } from '@/components/table/data-badge';
-import { Building2, Hash, Search, Tag, Warehouse } from '@/lib/icons';
+import { Building2, Hash, Search, Tag, Users, Warehouse } from '@/lib/icons';
 import type { IconComponent } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import { useGlobalSearch } from '../hooks/use-global-search';
@@ -12,6 +12,7 @@ const GROUP_ICON: Record<GlobalSearchGroup, IconComponent> = {
   suppliers: Building2,
   categories: Tag,
   units: Hash,
+  users: Users,
 };
 
 function OptionText({ option }: { option: GlobalSearchOption }): ReactElement {

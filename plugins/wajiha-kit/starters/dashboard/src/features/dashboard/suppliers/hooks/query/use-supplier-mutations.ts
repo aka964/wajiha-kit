@@ -21,8 +21,11 @@ export function useCreateSupplier() {
 export function useUpdateSupplier() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (vars: { id: string; payload: SupplierPayload }) =>
-      updateSupplier(vars.id, vars.payload),
+    mutationFn: (vars: {
+      id: string;
+      payload: SupplierPayload;
+      etag: string | null;
+    }) => updateSupplier(vars.id, vars.payload, vars.etag),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.suppliers.all }),
   });
 }

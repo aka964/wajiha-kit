@@ -10,6 +10,7 @@ import type { SupplierListParams, SupplierRequest } from '../types/api';
 import {
   createSupplier,
   deleteSupplier,
+  fetchSupplier,
   fetchSuppliers,
   updateSupplier,
 } from './suppliers.service';
@@ -26,6 +27,17 @@ export function useSuppliersList(params: SupplierListParams) {
     ...suppliersListQueryOptions(params),
     // Keep the current page on screen while the next one loads, so the table does not jump.
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The record being edited, read again when its dialog opens: the row in the table can be minutes old. */
+export function useSupplier(id: string | null) {
+  return useQuery({
+    queryKey: qk.suppliers.detail(id ?? ''),
+    queryFn: () => fetchSupplier(id ?? ''),
+    enabled: id !== null,
+    staleTime: 0,
+    gcTime: 0,
   });
 }
 
@@ -49,8 +61,15 @@ export function useCreateSupplier() {
 export function useUpdateSupplier() {
   const invalidate = useInvalidateSuppliers();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: SupplierRequest }) =>
-      updateSupplier(id, payload),
+    mutationFn: ({
+      id,
+      payload,
+      etag,
+    }: {
+      id: string;
+      payload: SupplierRequest;
+      etag: string | null;
+    }) => updateSupplier(id, payload, etag),
     onSuccess: invalidate,
   });
 }

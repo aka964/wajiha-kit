@@ -12,6 +12,7 @@ export type SupplierFormDialogProps = {
   isEditing: boolean;
   control: Control<SupplierValues>;
   isPending: boolean;
+  isReady: boolean;
   onSubmit: () => void;
 };
 
@@ -21,6 +22,7 @@ export function SupplierFormDialog({
   isEditing,
   control,
   isPending,
+  isReady,
   onSubmit,
 }: SupplierFormDialogProps) {
   const { t } = useTranslation();
@@ -31,7 +33,7 @@ export function SupplierFormDialog({
       title={isEditing ? t('suppliers.editTitle') : t('suppliers.createTitle')}
       description={t('suppliers.dialogDescription')}
       isPending={isPending}
-      canSubmit={!isPending}
+      canSubmit={!isPending && isReady}
       submitLabel={t('ui.save')}
       cancelLabel={t('ui.cancel')}
       onSubmit={(event) => {

@@ -17,13 +17,18 @@ const ADMIN_PACKAGE = /node_modules\/(?:axios|@tanstack\/(?:react-)?query[^/]*|@
  * on purpose, in the same commit that explains why.
  */
 export const ALLOWED_ADMIN_SOURCES: readonly string[] = [
-  // The route files import these statically (routing.md): a loading text, the suppliers URL parser,
-  // the head() helper and the permission names.
+  // The route files import these statically (routing.md): a loading text, the head() helper and the
+  // permission names.
   'src/features/admin/layout/admin-loading.tsx',
   'src/features/admin/layout/admin-head.ts',
-  'src/features/admin/suppliers/supplier-search.ts',
   'src/features/admin/constants/permissions.ts',
 ];
+
+/**
+ * A list page's URL parser, <feature>/<entity>-search.ts: its route needs it before the page loads. What it
+ * imports is judged by itself, so it must stay import-free (types aside).
+ */
+const URL_PARSER = /^src\/features\/admin\/[^/]+\/[^/]+-search\.ts$/;
 
 /** "../../../src/a/b.ts" -> "src/a/b.ts"; a package path keeps its node_modules/ part. */
 export function normalizeSource(source: string): string {
@@ -44,7 +49,10 @@ export function forbiddenSources(
   const bad: string[] = [];
   for (const raw of sources) {
     const source = normalizeSource(raw);
-    if (ADMIN_PACKAGE.test(source) || (ADMIN_SOURCE.test(source) && !allowed.includes(source))) {
+    if (
+      ADMIN_PACKAGE.test(source) ||
+      (ADMIN_SOURCE.test(source) && !allowed.includes(source) && !URL_PARSER.test(source))
+    ) {
       bad.push(source);
     }
   }

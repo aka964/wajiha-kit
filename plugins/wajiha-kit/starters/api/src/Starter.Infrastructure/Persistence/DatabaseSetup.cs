@@ -12,7 +12,7 @@ public sealed class DatabaseOptions
 {
     public const string Section = "Database";
 
-    /// <summary>Applies the migrations. For development; a real deployment runs them as its own step.</summary>
+    /// <summary>Applies the migrations. For development; a real deployment runs the <c>migrate</c> command first.</summary>
     public bool MigrateOnStart { get; init; }
 
     /// <summary>Adds invented suppliers and a read-only user to an empty database. Never on a real one.</summary>
@@ -26,7 +26,10 @@ public sealed class DatabaseOptions
 
 public static class DatabaseSetup
 {
-    public static async Task PrepareDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken)
+    /// <param name="services">The application's services.</param>
+    /// <param name="migrate">Applies the migrations whatever <see cref="DatabaseOptions.MigrateOnStart"/> says: the <c>migrate</c> command.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
+    public static async Task PrepareDatabaseAsync(this IServiceProvider services, bool migrate, CancellationToken cancellationToken)
     {
         await using var scope = services.CreateAsyncScope();
         var options = scope.ServiceProvider.GetRequiredService<IConfiguration>()
@@ -35,7 +38,7 @@ public static class DatabaseSetup
         var passwords = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
         var now = scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow();
 
-        if (options.MigrateOnStart)
+        if (migrate || options.MigrateOnStart)
         {
             await db.Database.MigrateAsync(cancellationToken);
         }

@@ -40,6 +40,22 @@ Website (TanStack Start): the build also compiles the server bundle — a
 browser-only API used during render fails here or at SSR, not in unit tests.
 Dashboard (Vite + TanStack Router): the build is the client bundle only.
 
+## A backend project (`profile` `api`)
+
+No npm gates. The commands of `CLAUDE.md` and `commands`; for .NET:
+
+| # | Gate | Command | When |
+|---|------|---------|------|
+| 1 | Build | `commands.typecheck` (`dotnet build <solution>`) | always; a running API locks its files on Windows, so stop it first |
+| 2 | Format | `dotnet format <solution> --verify-no-changes` | always |
+| 3 | Unit tests | `commands.allTests` | always |
+| 4 | Integration tests | the integration test project | always before a commit; needs Docker, or the database `CLAUDE.md` names |
+| 5 | Migrations | `commands.migrationCheck` (`dotnet ef migrations has-pending-model-changes`), when no test covers it | an entity or its mapping changed |
+| 6 | Contract | the project's check that the OpenAPI file is what the API answers | an endpoint or a model changed; read the file's diff, a removed field or code is a breaking change |
+
+Docker missing: gate 4 is "not checked", with that reason, and so is the overall result. Never write it as passed. `quick`: gates 1 and 3.
+With a frontend beside it (`../web`), a changed contract also means: copy the file there and run that project's gates.
+
 ## Report
 
 ```

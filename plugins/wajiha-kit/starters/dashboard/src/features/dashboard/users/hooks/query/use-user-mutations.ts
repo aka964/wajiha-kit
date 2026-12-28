@@ -18,8 +18,11 @@ export function useCreateUser() {
 export function useUpdateUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (vars: { id: string; payload: UserPayload }) =>
-      updateUser(vars.id, vars.payload),
+    mutationFn: (vars: {
+      id: string;
+      payload: UserPayload;
+      etag: string | null;
+    }) => updateUser(vars.id, vars.payload, vars.etag),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.users.all }),
   });
 }

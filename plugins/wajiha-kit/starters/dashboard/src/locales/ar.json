@@ -291,7 +291,8 @@
       "warehouses": "المستودعات",
       "suppliers": "الموردون",
       "categories": "التصنيفات",
-      "units": "وحدات القياس"
+      "units": "وحدات القياس",
+      "users": "المستخدمون"
     }
   },
   "notifications": {
@@ -334,7 +335,9 @@
       "LOCATION": "موقع",
       "UNIT_OF_MEASURE": "وحدة قياس",
       "WAREHOUSE": "مستودع",
-      "WAREHOUSE_USER": "عضو المستودع"
+      "WAREHOUSE_USER": "عضو المستودع",
+      "SUPPLIER": "مورد",
+      "USER": "مستخدم"
     },
     "description": "من غيّر ماذا، الأحدث أولاً"
   },

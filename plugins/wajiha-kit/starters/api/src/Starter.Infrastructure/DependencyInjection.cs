@@ -5,7 +5,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Starter.Application.Auth;
+using Starter.Application.Changes;
 using Starter.Application.Common;
+using Starter.Application.Notifications;
+using Starter.Application.Overview;
+using Starter.Application.Search;
 using Starter.Application.Suppliers;
 using Starter.Application.Users;
 using Starter.Infrastructure.Auth;
@@ -26,6 +30,12 @@ public static class DependencyInjection
         services.AddScoped<ISupplierQueries, SupplierQueries>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserQueries, UserQueries>();
+        services.AddScoped<IDirectoryQueries, DirectoryQueries>();
+        services.AddScoped<IChangeQueries, ChangeQueries>();
+        services.AddScoped<IOverviewQueries, OverviewQueries>();
+        services.AddScoped<ISearchQueries, SearchQueries>();
+        services.AddScoped<INotifier, NotificationStore>();
+        services.AddScoped<INotificationStore, NotificationStore>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 

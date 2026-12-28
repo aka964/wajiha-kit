@@ -3,6 +3,22 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.25.0
+What was left before the kit can carry a real project from the first request to a server.
+
+- **The API foundation serves everything the dashboard's frame asks for:** the change log, the home page, search, the people picker, notifications and the workspace. Every save of a
+  record is logged in the same transaction, and each person sees only the kinds of record they may read. The edit dialogs have a "Change log" button.
+- **Two people editing one record.** Both frontends send the version they read; the second save is refused, the newer record is shown, and what was typed stays.
+- **Site and admin:** the admin renews its session instead of signing out after 15 minutes, and has a users screen and "change password". Its home page no longer needs an endpoint
+  of its own. A session saved by an older version signs in again once.
+- **To a server:** `Dockerfile`, `compose.production.yaml`, `.env.example`, a CI workflow, and `migrate` as a command of the API. `Proxy:Networks` names the proxy, so
+  the sign-in limit counts visitors, not the proxy. A missing setting stops the start before the database is touched.
+- **Agents and skills for a backend:** `backend-dev` and `backend-security-reviewer`; `dev`, `verify`, `review`, `refactor` and `task` know a backend project.
+- `check:bundle` of the site-and-admin foundation accepts the URL parser of any list page, not only the one of suppliers.
+- The tests compare the foundations: every path a frontend asks for is in the API's document, and the other way round.
+- Projects made earlier do not change: these are files of the foundations.
+- Not run yet: the image build, the CI workflow, and a whole setup session with this version.
+
 ## 1.24.0
 What the first finished project (a small lending library) still lacked before a real server.
 

@@ -4,6 +4,7 @@ import { endpoints } from '@/constants/api';
 import { PERMS, type Permission } from '@/constants/permissions';
 import { supplierHandlers } from '@/mocks/handlers/suppliers';
 import { resetMockDb } from '@/mocks/seed/base';
+import { suppliers } from '@/mocks/seed/suppliers';
 import { signIn } from '@/test/fixtures/auth';
 import { tt } from '@/test/i18n';
 import { api } from '@/test/msw/handlers';
@@ -121,6 +122,63 @@ describe('suppliers list (real route, shared mock backend)', () => {
     expect(requests.filter((line) => line.includes('q='))).toEqual([
       'GET /api/suppliers?page=1&pageSize=10&q=SUP-003',
     ]);
+  });
+
+  it('does not overwrite what someone else saved meanwhile', async () => {
+    const { user } = await openList('/suppliers?q=SUP-003');
+    await user.click(
+      await screen.findByRole('button', { name: /^(Edit|تعديل) / }, WAIT),
+    );
+    const dialog = await screen.findByRole('dialog');
+    const field = (key: string) =>
+      within(dialog).findByLabelText(new RegExp(`^${tt(key)}`), {}, WAIT);
+    const name = await field('suppliers.dialog.name');
+    await user.clear(name);
+    await user.type(name, 'Mine');
+    const record = suppliers.find((row) => row.code === 'SUP-003');
+    Object.assign(record ?? {}, { contactName: 'Theirs' });
+    const save = within(dialog).getByRole('button', {
+      name: tt('suppliers.dialog.save'),
+    });
+
+    await user.click(save);
+    // Refused: the newer record fills what was not touched, the typed name stays.
+    const contact = await field('suppliers.dialog.contactName');
+    await waitFor(() => {
+      expect(contact).toHaveValue('Theirs');
+    }, WAIT);
+    expect(name).toHaveValue('Mine');
+    expect(record?.name).not.toBe('Mine');
+
+    await user.click(save);
+    await waitFor(() => {
+      expect(record).toMatchObject({ name: 'Mine', contactName: 'Theirs' });
+    }, WAIT);
+  });
+
+  it('opens the change log of the edited record, for who may read it', async () => {
+    let asked = '';
+    server.use(
+      http.get(api(endpoints.auditLog.list), ({ request }) => {
+        asked = new URL(request.url).search;
+        return HttpResponse.json({ items: [], total: 0, page: 1 });
+      }),
+    );
+    const { user } = await openList('/suppliers?q=SUP-003', [
+      ...ALL,
+      PERMS.auditLog.view,
+    ]);
+    await user.click(
+      await screen.findByRole('button', { name: /^(Edit|تعديل) / }, WAIT),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: tt('auditLog.open') }, WAIT),
+    );
+    expect(
+      await screen.findByText(tt('auditLog.empty'), {}, WAIT),
+    ).toBeVisible();
+    const id = suppliers.find((row) => row.code === 'SUP-003')?.id ?? '-';
+    expect(asked).toContain(`entity=SUPPLIER&entityId=${id}`);
   });
 
   it('shows the error row and retries', async () => {

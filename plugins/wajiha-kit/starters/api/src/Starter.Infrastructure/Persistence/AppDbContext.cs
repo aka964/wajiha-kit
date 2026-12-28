@@ -2,18 +2,32 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Starter.Application.Common;
 using Starter.Domain;
+using Starter.Domain.Changes;
+using Starter.Domain.Notifications;
 using Starter.Domain.Suppliers;
 using Starter.Domain.Users;
 
 namespace Starter.Infrastructure.Persistence;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IUnitOfWork
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICaller caller, TimeProvider clock)
+    : DbContext(options), IUnitOfWork
 {
     public DbSet<Supplier> Suppliers => Set<Supplier>();
 
     public DbSet<User> Users => Set<User>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<Change> Changes => Set<Change>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    /// <summary>Every save writes its own log, in the same transaction.</summary>
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        Changes.AddRange(ChangeLog.Of(ChangeTracker, caller.UserId, clock.GetUtcNow()));
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
 
     /// <summary>
     /// The database has the last word on uniqueness and on who saved first. Its refusals become expected errors here,

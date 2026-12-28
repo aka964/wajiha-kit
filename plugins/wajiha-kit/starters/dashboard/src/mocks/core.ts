@@ -40,6 +40,33 @@ export async function ok(body: JsonBodyType, status = 200): Promise<Response> {
   return HttpResponse.json(body, { status });
 }
 
+/** One record with its version, as the API sends it. */
+export async function versioned(
+  body: JsonBodyType,
+  version: string,
+  status = 200,
+): Promise<Response> {
+  await wait();
+  return HttpResponse.json(body, {
+    status,
+    headers: { ETag: `"${version}"` },
+  });
+}
+
+/** True when the record changed since the caller read it (`If-Match`). */
+export function isStale(request: Request, version: string): boolean {
+  const expected = request.headers.get('If-Match');
+  return expected !== null && expected !== `"${version}"`;
+}
+
+export const staleVersion = (request: Request): Promise<Response> =>
+  fail(
+    request,
+    412,
+    'عدّل شخص آخر هذا السجل. حدّث الصفحة وأعد المحاولة',
+    'Someone else changed this record. Reload and try again',
+  );
+
 export async function noContent(): Promise<Response> {
   await wait();
   return new HttpResponse(null, { status: 204 });

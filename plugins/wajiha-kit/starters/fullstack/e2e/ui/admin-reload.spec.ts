@@ -12,9 +12,12 @@ const USER = { id: 'user-expired', username: 'expired', name: 'expired' };
 const RIGHTS = { roles: ['admin'], permissions: [] };
 
 /** Puts a saved session in the tab's sessionStorage before the page's own scripts run. */
-async function seedSession(page: Page, { version }: { version: number | undefined }) {
+async function seedSession(
+  page: Page,
+  { version, refreshToken = null }: { version: number | undefined; refreshToken?: string | null },
+) {
   await page.addInitScript(
-    ({ user, token, rights, stored }) => {
+    ({ user, token, refresh, rights, stored }) => {
       // Only on the first load: after the app erased it the test must see it stay erased.
       if (window.sessionStorage.getItem('admin-auth') !== null || window.name === 'seeded') {
         return;
@@ -22,14 +25,23 @@ async function seedSession(page: Page, { version }: { version: number | undefine
       window.name = 'seeded';
       const wrap = (state: unknown) =>
         JSON.stringify(stored === undefined ? { state } : { state, version: stored });
-      window.sessionStorage.setItem('admin-auth', wrap({ user, accessToken: token }));
+      window.sessionStorage.setItem(
+        'admin-auth',
+        wrap({ user, accessToken: token, refreshToken: refresh }),
+      );
       window.sessionStorage.setItem('admin-permissions', wrap(rights));
     },
-    { user: USER, token: OLD_TOKEN, rights: RIGHTS, stored: version },
+    { user: USER, token: OLD_TOKEN, refresh: refreshToken, rights: RIGHTS, stored: version },
   );
 }
 
-const URLS = ['/admin', '/admin/suppliers', '/admin/suppliers?page=2', '/admin/settings'];
+const URLS = [
+  '/admin',
+  '/admin/suppliers',
+  '/admin/suppliers?page=2',
+  '/admin/users',
+  '/admin/settings',
+];
 
 test.describe('admin: a cold load with a session the server no longer accepts', () => {
   for (const path of URLS) {
@@ -38,7 +50,7 @@ test.describe('admin: a cold load with a session the server no longer accepts', 
       localized,
       t,
     }) => {
-      await seedSession(page, { version: 1 });
+      await seedSession(page, { version: 2 });
       await page.goto(localized(path));
 
       await expect(page.getByText(t('login.sessionEnded'))).toBeVisible();
@@ -60,6 +72,17 @@ test.describe('admin: a cold load with a session the server no longer accepts', 
       await expect(page).toHaveURL(localized(path));
     });
   }
+});
+
+test.describe('admin: a cold load with an old access token and a good refresh token', () => {
+  test('gets a new token and shows the page', async ({ page, localized }) => {
+    await seedSession(page, { version: 2, refreshToken: 'mock-refresh-admin-reload-test' });
+    await page.goto(localized('/admin/suppliers'));
+    await expect(page.getByText('SUP-001')).toBeVisible();
+    await expect(page).toHaveURL(localized('/admin/suppliers'));
+    const stored = await page.evaluate(() => JSON.stringify({ ...window.sessionStorage }));
+    expect(stored).not.toContain(OLD_TOKEN);
+  });
 });
 
 test.describe('admin: a session saved by an older version', () => {

@@ -15,6 +15,7 @@ describe('forbiddenSources', () => {
       '../../../src/components/common/container.tsx',
       '../../node_modules/react/index.js',
       '../../node_modules/zod/v4/core/schemas.js',
+      '../../../src/features/admin/suppliers/supplier-search.ts',
       ...ALLOWED_ADMIN_SOURCES.map((source) => `../../../${source}`),
     ];
     expect(forbiddenSources(clean)).toEqual([]);

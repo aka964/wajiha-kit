@@ -10,10 +10,11 @@ import { onSessionExpired } from './session-events';
 
 const api = (path: string) => `${publicEnv.VITE_ADMIN_API_URL}${path}`;
 
-function signIn(): void {
+function signIn(refreshToken: string | null = null): void {
   useAuthStore.getState().setSession({
     user: { id: 'u1', username: 'demo', name: 'Demo' },
     accessToken: 'mock-token-admin-test',
+    refreshToken,
   });
 }
 
@@ -23,7 +24,7 @@ describe('admin API client', () => {
     document.documentElement.lang = 'en';
     let seen: { auth: string | null; lang: string | null } = { auth: null, lang: null };
     server.use(
-      http.get(api(endpoints.overview), ({ request }) => {
+      http.get(api(endpoints.suppliers.list), ({ request }) => {
         seen = {
           auth: request.headers.get('Authorization'),
           lang: request.headers.get('Accept-Language'),
@@ -31,7 +32,7 @@ describe('admin API client', () => {
         return HttpResponse.json({});
       }),
     );
-    await privateApi.get(endpoints.overview);
+    await privateApi.get(endpoints.suppliers.list);
     expect(seen).toEqual({ auth: 'Bearer mock-token-admin-test', lang: 'en' });
   });
 
@@ -41,10 +42,85 @@ describe('admin API client', () => {
     const stop = onSessionExpired(() => {
       expired = true;
     });
-    server.use(http.get(api(endpoints.overview), () => HttpResponse.json({}, { status: 401 })));
-    await expect(privateApi.get(endpoints.overview)).rejects.toThrow();
+    server.use(
+      http.get(api(endpoints.suppliers.list), () => HttpResponse.json({}, { status: 401 })),
+    );
+    await expect(privateApi.get(endpoints.suppliers.list)).rejects.toThrow();
     stop();
     expect(expired).toBe(true);
+    expect(useAuthStore.getState().accessToken).toBeNull();
+  });
+
+  it('gets a new token on a 401 and sends the request again', async () => {
+    signIn('mock-refresh-admin-1');
+    const sent: Array<string | null> = [];
+    let refreshes = 0;
+    server.use(
+      http.post(api(endpoints.auth.refresh), async ({ request }) => {
+        refreshes += 1;
+        expect(await request.json()).toEqual({ refreshToken: 'mock-refresh-admin-1' });
+        return HttpResponse.json({ accessToken: 'next', refreshToken: 'mock-refresh-admin-2' });
+      }),
+      http.put(api('/thing'), async ({ request }) => {
+        const token = request.headers.get('Authorization');
+        sent.push(token);
+        return token === 'Bearer next'
+          ? HttpResponse.json(await request.json())
+          : HttpResponse.json({}, { status: 401 });
+      }),
+    );
+    // Together: a refresh token works once, so they must share one refresh.
+    const answers = await Promise.all([
+      privateApi.put('/thing', { a: 1 }),
+      privateApi.put('/thing', { a: 2 }),
+    ]);
+    expect(answers.map((answer) => answer.data as unknown)).toEqual([{ a: 1 }, { a: 2 }]);
+    expect(refreshes).toBe(1);
+    expect(sent).toHaveLength(4);
+    expect(useAuthStore.getState()).toMatchObject({
+      accessToken: 'next',
+      refreshToken: 'mock-refresh-admin-2',
+    });
+  });
+
+  it('ends the session when the refresh is refused, or when the new token is refused too', async () => {
+    let expired = 0;
+    const stop = onSessionExpired(() => {
+      expired += 1;
+    });
+    server.use(http.get(api('/thing'), () => HttpResponse.json({}, { status: 401 })));
+
+    signIn('mock-refresh-expired-1');
+    await expect(privateApi.get('/thing')).rejects.toThrow();
+    expect(useAuthStore.getState().accessToken).toBeNull();
+
+    signIn('mock-refresh-admin-1');
+    await expect(privateApi.get('/thing')).rejects.toThrow();
+    expect(useAuthStore.getState().accessToken).toBeNull();
+    stop();
+    expect(expired).toBe(2);
+  });
+
+  it('keeps the session when the server cannot answer the refresh', async () => {
+    signIn('mock-refresh-admin-1');
+    server.use(
+      http.get(api('/thing'), () => HttpResponse.json({}, { status: 401 })),
+      http.post(api(endpoints.auth.refresh), () => HttpResponse.json({}, { status: 503 })),
+    );
+    await expect(privateApi.get('/thing')).rejects.toThrow();
+    expect(useAuthStore.getState().refreshToken).toBe('mock-refresh-admin-1');
+  });
+
+  it('does not bring back a session the user left while the refresh was running', async () => {
+    signIn('mock-refresh-admin-1');
+    server.use(
+      http.get(api('/thing'), () => HttpResponse.json({}, { status: 401 })),
+      http.post(api(endpoints.auth.refresh), () => {
+        useAuthStore.getState().clear();
+        return HttpResponse.json({ accessToken: 'next', refreshToken: 'next' });
+      }),
+    );
+    await expect(privateApi.get('/thing')).rejects.toThrow();
     expect(useAuthStore.getState().accessToken).toBeNull();
   });
 
@@ -54,8 +130,10 @@ describe('admin API client', () => {
     const stop = onSessionExpired(() => {
       expired += 1;
     });
-    server.use(http.get(api(endpoints.overview), () => HttpResponse.json({}, { status: 401 })));
-    const pending = privateApi.get(endpoints.overview);
+    server.use(
+      http.get(api(endpoints.suppliers.list), () => HttpResponse.json({}, { status: 401 })),
+    );
+    const pending = privateApi.get(endpoints.suppliers.list);
     // The user signs out (or in again) before the answer arrives.
     useAuthStore.getState().clear();
     await expect(pending).rejects.toThrow();
@@ -84,12 +162,12 @@ describe('admin API client', () => {
   it('shows the backend message for a failed request, and a success message for a change', async () => {
     signIn();
     server.use(
-      http.get(api(endpoints.overview), () =>
+      http.get(api(endpoints.suppliers.list), () =>
         HttpResponse.json({ message: 'Server is busy' }, { status: 503 }),
       ),
     );
-    await expect(privateApi.get(endpoints.overview)).rejects.toThrow();
-    await privateApi.put(endpoints.profile, { name: 'A' }, { successMessage: 'settings.saved' });
+    await expect(privateApi.get(endpoints.suppliers.list)).rejects.toThrow();
+    await privateApi.put(endpoints.me, { displayName: 'A' }, { successMessage: 'settings.saved' });
     expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual([
       { text: 'Server is busy' },
       { key: 'settings.saved' },
@@ -98,8 +176,10 @@ describe('admin API client', () => {
 
   it('stays quiet when the caller handles the error itself', async () => {
     signIn();
-    server.use(http.get(api(endpoints.overview), () => HttpResponse.json({}, { status: 500 })));
-    await expect(privateApi.get(endpoints.overview, { silentError: true })).rejects.toThrow();
+    server.use(
+      http.get(api(endpoints.suppliers.list), () => HttpResponse.json({}, { status: 500 })),
+    );
+    await expect(privateApi.get(endpoints.suppliers.list, { silentError: true })).rejects.toThrow();
     expect(useToastStore.getState().toasts).toEqual([]);
   });
 });

@@ -8,6 +8,7 @@ function signIn(permissions: string[] = []): void {
   useAuthStore.getState().setSession({
     user: { id: 'u1', username: 'demo', name: 'Demo' },
     accessToken: 'token',
+    refreshToken: null,
   });
   usePermissionStore.getState().setPermissions({ permissions, roles: [] });
 }

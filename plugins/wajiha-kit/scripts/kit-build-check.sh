@@ -57,9 +57,13 @@ else
   CALLED="$(tr -d '\r' <"$ENDPOINTS" | grep -oE "'[^']*'|\"[^\"]*\"|\`[^\`]*\`" | sed -E 's/^.(.*).$/\1/' | same_spelling)
 $(by_id <"$ENDPOINTS")"
   LATER="$( [ -f "$PLAN" ] && tr -d '\r' <"$PLAN" | sed -nE 's/^[[:space:]]*[-*] later: +(\/[^[:space:]]+).*$/\1/p' | same_spelling)"
+  # What the API foundation has for the dashboard's frame (bell, search box, change log, home). The fullstack's admin has no such frame.
+  FRAME=""
+  case "$ENDPOINTS" in */features/admin/*) FRAME='^(audit-log|overview/.*|search|directory/.*|notifications(/.*)?|workspace)$' ;; esac
   while IFS= read -r path; do
     [ -n "$path" ] || continue
     plain="$(printf '%s\n' "$path" | same_spelling)"
+    [ -n "$FRAME" ] && printf '%s\n' "$plain" | grep -Eq "$FRAME" && continue
     printf '%s\n%s\n' "$CALLED" "$LATER" | grep -Fxq -- "$plain" || miss "no screen uses $path"
   done <<<"$SPEC_PATHS"
 

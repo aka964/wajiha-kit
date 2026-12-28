@@ -83,6 +83,14 @@ public sealed record RefreshResponse
     public string? RefreshToken { get; init; }
 }
 
+public sealed record RenameSelfRequest
+{
+    /// <summary>The name to show.</summary>
+    /// <example>Sara Ahmed</example>
+    [Required, StringLength(User.NameMaxLength), RegularExpression(TypedText.OneLine)]
+    public string DisplayName { get; init; } = "";
+}
+
 public sealed record MeResponse
 {
     public required Guid UserId { get; init; }

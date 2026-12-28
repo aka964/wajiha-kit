@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { getErrorStatus } from '@/api/error/api-error';
 import { applyApiFieldErrors } from '@/api/error/field-errors';
 import { useSingleFlight } from '@/hooks/use-single-flight';
 import { zodResolver } from '@/lib/vendor/zod-resolver';
@@ -49,6 +50,11 @@ export function useSupplierFormDialog(
   const onError = (error: unknown) => {
     // The client already toasted the summary; put field messages under the inputs.
     applyApiFieldErrors(error, form.setError, SUPPLIER_FORM_FIELDS);
+    if (getErrorStatus(error) === 412) {
+      // Someone saved first. Reads the newer record: what the user typed stays,
+      // the rest follows it, and the next save sends the new version.
+      void detail.refetch();
+    }
   };
 
   const submit = form.handleSubmit((values) => {
@@ -61,7 +67,11 @@ export function useSupplierFormDialog(
     const payload = toSupplierPayload(values);
     if (editId !== null) {
       update.mutate(
-        { id: editId, payload },
+        {
+          id: editId,
+          payload,
+          etag: detail.data?.etag ?? null,
+        },
         { onSuccess: onDone, onError, ...settle },
       );
       return;

@@ -7,6 +7,7 @@ import { tt } from '@/test/i18n';
 import { server } from '@/test/msw-server';
 import { renderWithProviders, screen, waitFor, within } from '@/test/render';
 import { PERMS } from '../constants/permissions';
+import { db } from '../mocks/db';
 import { startSession } from '../store/session';
 import { SuppliersPage } from './index';
 import type { SuppliersSearch } from './supplier-search';
@@ -118,6 +119,39 @@ describe('suppliers page', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(await screen.findByText('NEW-1')).toBeInTheDocument();
+  });
+
+  it('does not overwrite what someone else saved meanwhile', async () => {
+    signIn([], ['admin']);
+    const { user } = renderWithProviders(<Harness />);
+    const table = await firstRows();
+    const row = within(table).getByText('SUP-001').closest('tr') as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: tt('suppliers.edit') }));
+    const dialog = await screen.findByRole('dialog');
+    const save = within(dialog).getByRole('button', { name: tt('ui.save') });
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+    const theirs = db.suppliers.find((supplier) => supplier.code === 'SUP-001');
+    Object.assign(theirs ?? {}, { phone: '0770 000 0000' });
+
+    const name = within(dialog).getByLabelText(label('suppliers.fieldName'));
+    await user.clear(name);
+    await user.type(name, 'Mine');
+    await user.click(save);
+    // Refused; the newer record is read, and what was typed stays.
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText(label('suppliers.fieldPhone'))).toHaveValue(
+        '0770 000 0000',
+      );
+    });
+    expect(name).toHaveValue('Mine');
+    expect(theirs?.name).not.toBe('Mine');
+
+    await user.click(save);
+    await waitFor(() => {
+      expect(theirs).toMatchObject({ name: 'Mine', phone: '0770 000 0000' });
+    });
   });
 
   it('shows a taken code under the Code input and keeps the dialog open', async () => {

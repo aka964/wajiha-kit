@@ -93,7 +93,7 @@ describe('mock API', () => {
     it('lets a read-only user read and answers 403 to every change', async () => {
       const viewer = await tokenFor('viewer');
       expect((await fetch(api('/suppliers'), { headers: viewer })).status).toBe(200);
-      expect((await fetch(api('/overview'), { headers: viewer })).status).toBe(200);
+      expect((await fetch(api('/users'), { headers: viewer })).status).toBe(200);
       const create = await fetch(api('/suppliers'), { method: 'POST', headers: viewer, body });
       expect(create.status).toBe(403);
       expect(
@@ -124,7 +124,7 @@ describe('mock API', () => {
 
     it('answers 401 to the "expired" user on every protected endpoint, after a normal login', async () => {
       const expired = await tokenFor('expired');
-      for (const path of ['/suppliers', '/overview', '/profile']) {
+      for (const path of ['/suppliers', '/users', '/me']) {
         expect((await fetch(api(path), { headers: expired })).status, path).toBe(401);
       }
     });

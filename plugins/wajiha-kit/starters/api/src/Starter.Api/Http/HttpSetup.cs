@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.AspNetCore.RateLimiting;
+using Starter.Api.Auth;
 using Starter.Application.Auth;
+using Starter.Application.Common;
 using Starter.Infrastructure.Auth;
 
 namespace Starter.Api.Http;
@@ -23,6 +25,8 @@ public static class HttpSetup
 
     public static IServiceCollection AddApiHttp(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddHttpContextAccessor();
+        services.AddSingleton<ICaller, HttpCaller>();
         services.AddLocalization();
         services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblems.Complete);
         services.AddExceptionHandler<ApiExceptionHandler>();
@@ -75,7 +79,7 @@ public static class HttpSetup
 
                 return ValueTask.CompletedTask;
             };
-            // Per client address. Behind a proxy, configure forwarded headers first, or every user shares one address.
+            // Per client address: behind a proxy that takes Proxy:Networks (TrustedProxy).
             options.AddPolicy(GuessableLimit, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = guessesPerMinute, Window = TimeSpan.FromMinutes(1) }));

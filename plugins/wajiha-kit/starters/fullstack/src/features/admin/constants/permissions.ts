@@ -15,6 +15,12 @@ export const PERMS = {
     update: 'supplier:update',
     delete: 'supplier:delete',
   },
+  // No delete: a user is stopped, and earlier work keeps their name.
+  user: {
+    read: 'user:read',
+    create: 'user:create',
+    update: 'user:update',
+  },
 } as const;
 
 type PermissionGroup = keyof typeof PERMS;

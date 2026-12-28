@@ -10,6 +10,7 @@ import { toast } from '@/shared/store/toast-store';
 import { useAuthStore } from '../store/auth-store';
 import { endSession } from '../store/session';
 import { apiErrorMessage, isCancelled } from './errors';
+import { renewAccess } from './renew-access';
 import { emitSessionExpired } from './session-events';
 
 declare module 'axios' {
@@ -18,6 +19,8 @@ declare module 'axios' {
     successMessage?: string;
     /** No error toast: the caller shows the error itself (for example inside a form). */
     silentError?: boolean;
+    /** Set by the client on the second try after a refresh, so there is never a third. */
+    isSecondTry?: boolean;
   }
 }
 
@@ -63,7 +66,13 @@ export const publicApi = create();
 publicApi.interceptors.request.use(prepare);
 publicApi.interceptors.response.use(onSuccess, onError);
 
-/** Requests made by a signed-in user: the bearer token is added, a 401 ends the session. */
+/** Requests that carry the refresh cookie, when the API keeps the refresh token there. */
+export const usesRefreshCookie = publicEnv.VITE_ADMIN_AUTH_REFRESH === 'cookie';
+
+/**
+ * Requests made by a signed-in user: the bearer token is added. A 401 asks for a new token once and sends the
+ * request again; when there is none to have, the session ends.
+ */
 export const privateApi = create();
 privateApi.interceptors.request.use((config) => {
   prepare(config);
@@ -73,17 +82,28 @@ privateApi.interceptors.request.use((config) => {
   }
   return config;
 });
-privateApi.interceptors.response.use(onSuccess, (error: AxiosError) => {
-  if (error.response?.status === 401) {
-    // Only the request that carried the CURRENT session ends it. A late 401 for a request sent before
-    // a sign-out (or before a newer sign-in) is a consequence, not a new expiry: no second redirect.
-    const { accessToken } = useAuthStore.getState();
-    const sent = error.config?.headers?.Authorization;
-    if (accessToken !== null && sent === `Bearer ${accessToken}`) {
-      endSession();
-      emitSessionExpired();
-    }
-    throw error;
+privateApi.interceptors.response.use(onSuccess, async (error: AxiosError) => {
+  const { config } = error;
+  if (error.response?.status !== 401 || config === undefined) {
+    return onError(error);
   }
-  return onError(error);
+  const sent = String(config.headers.Authorization ?? '').replace(/^Bearer /, '');
+  if (config.isSecondTry !== true) {
+    const renewal = await renewAccess(sent);
+    if (renewal === 'renewed') {
+      config.headers.delete('Authorization');
+      return privateApi.request({ ...config, isSecondTry: true });
+    }
+    if (renewal === 'unreachable') {
+      // Nobody said the session is over: keep it, and let the user try again.
+      return onError(error);
+    }
+  }
+  // Only the request that carried the CURRENT session ends it. A late 401 for a request sent before
+  // a sign-out (or before a newer sign-in) is a consequence, not a new expiry: no second redirect.
+  if (sent !== '' && sent === useAuthStore.getState().accessToken) {
+    endSession();
+    emitSessionExpired();
+  }
+  throw error;
 });

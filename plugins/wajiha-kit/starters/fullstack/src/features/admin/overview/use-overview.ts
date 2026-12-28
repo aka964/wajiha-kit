@@ -5,6 +5,6 @@ import { fetchOverview } from './overview.service';
 export const overviewQueryOptions = () =>
   queryOptions({ queryKey: qk.overview, queryFn: fetchOverview });
 
-export function useOverview() {
-  return useQuery(overviewQueryOptions());
+export function useOverview(enabled: boolean) {
+  return useQuery({ ...overviewQueryOptions(), enabled });
 }

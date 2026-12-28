@@ -1,11 +1,10 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { qk } from '../api/query-keys';
 import { useAuthStore } from '../store/auth-store';
-import { fetchProfile, saveProfile } from './settings.service';
+import { fetchMe, renameMe } from './settings.service';
 import type { ProfileValues } from './validations';
 
-export const profileQueryOptions = () =>
-  queryOptions({ queryKey: qk.profile, queryFn: fetchProfile });
+export const profileQueryOptions = () => queryOptions({ queryKey: qk.me, queryFn: fetchMe });
 
 export function useProfile() {
   return useQuery(profileQueryOptions());
@@ -15,12 +14,12 @@ export function useProfile() {
 export function useSaveProfile() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (values: ProfileValues) => saveProfile(values),
+    mutationFn: (values: ProfileValues) => renameMe(values),
     onSuccess: (saved) => {
-      queryClient.setQueryData(qk.profile, saved);
+      queryClient.setQueryData(qk.me, saved);
       const { user, setUser } = useAuthStore.getState();
       if (user !== null) {
-        setUser({ ...user, name: saved.name });
+        setUser({ ...user, name: saved.displayName });
       }
     },
   });

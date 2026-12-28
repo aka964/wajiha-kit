@@ -14,9 +14,9 @@ export interface AuditLogResponse {
   entity: AuditEntity | null;
   /** uuid */
   entityId: string | null;
-  parentEntity: string | null;
+  parentEntity?: string | null;
   /** uuid */
-  parentId: string | null;
+  parentId?: string | null;
   action: AuditAction | null;
   /** uuid */
   changedBy: string | null;

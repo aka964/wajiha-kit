@@ -11,6 +11,7 @@ import {
   boolParam,
   fail,
   intParam,
+  isStale,
   matches,
   noContent,
   notFound,
@@ -21,8 +22,10 @@ import {
   readJson,
   sameCode,
   sortBy,
+  staleVersion,
   textParam,
   validationProblem,
+  versioned,
 } from '../core';
 import { newId } from '../seed/base';
 import { ME_USER_ID } from '../seed/people';
@@ -41,6 +44,10 @@ interface FieldProblem {
   ar: string;
   en: string;
 }
+
+/** The record's version: its content, so any change gives a new one. */
+const versionOf = (row: UserResponse) =>
+  encodeURIComponent(JSON.stringify(row));
 
 /** A malformed body (readJson returns {}) must fail validation, not throw. */
 function text(value: unknown): string {
@@ -133,13 +140,18 @@ export const userHandlers = [
 
   http.get(api(endpoints.users.detail(':id')), async ({ params, request }) => {
     const person = findPerson(param(params, 'id'));
-    return person ? ok({ ...person }) : notFound(request);
+    return person
+      ? versioned({ ...person }, versionOf(person))
+      : notFound(request);
   }),
 
   http.put(api(endpoints.users.update(':id')), async ({ params, request }) => {
     const person = findPerson(param(params, 'id'));
     if (!person) {
       return notFound(request);
+    }
+    if (isStale(request, versionOf(person))) {
+      return staleVersion(request);
     }
     const body = await readJson<UpdateUserRequest>(request);
     const problems = accessProblems(body);
@@ -159,7 +171,7 @@ export const userHandlers = [
       );
     }
     Object.assign(person, next);
-    return ok({ ...person });
+    return versioned({ ...person }, versionOf(person));
   }),
 
   http.post(

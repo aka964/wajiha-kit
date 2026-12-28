@@ -4,7 +4,6 @@ import { type PageResponseAuditLogResponse } from '@/types/api/audit';
 import {
   type DirectoryEntryResponse,
   type DirectoryResolveRequest,
-  type RoleResponse,
 } from '@/types/api/directory';
 import { type NotificationPageResponse } from '@/types/api/notifications';
 /** Directory, notifications, audit log. */
@@ -22,7 +21,7 @@ import {
 } from '../core';
 import { auditLog } from '../seed/misc';
 import { notifications } from '../seed/notifications';
-import { directory, roles } from '../seed/people';
+import { directory } from '../seed/people';
 
 export const shellHandlers = [
   // ----- Directory -----
@@ -63,11 +62,6 @@ export const shellHandlers = [
         subtitle: entry.subtitle,
         employmentStatus: entry.employmentStatus,
       }));
-    return ok(response);
-  }),
-
-  http.get(api(endpoints.directory.roles), async () => {
-    const response: RoleResponse[] = roles;
     return ok(response);
   }),
 

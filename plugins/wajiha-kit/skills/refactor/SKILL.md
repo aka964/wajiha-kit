@@ -46,6 +46,27 @@ project's equivalent, and don't bring one of those libraries in.
 | Nested conditionals | guard clauses, early returns |
 | Strings in JSX | `t('group.key')` in each language the project ships |
 
+## In a backend project (`profile` `api`)
+
+"Behaviour" also means the contract: routes, fields, statuses, codes, permissions, log and audit records, and the database schema. The generated OpenAPI file has
+no diff and no migration appears, or it is not a refactor. Cover the code with a test on what a caller sees before you move it.
+
+| Smell | Fix |
+| ----- | --- |
+| Rule or query in a controller | the domain, a use case, a query class; the controller binds, calls one, maps |
+| Rule repeated in a validator, a handler and SQL | one owner; the others call it |
+| Public setters, `Update(everything)` | named operations that check the current state |
+| `if`/`switch` on the same type or status in several places | one place; a strategy only for real variation |
+| "Check, then save" on a value two requests want | a constraint, version or lock in the database (this one changes behaviour: its own task) |
+| Entity returned from an endpoint | a response type |
+| Class with many dependencies, `Manager`, `Helper`, `Utils` | split by reason to change; name by what it does |
+| Interface with one implementation and no boundary behind it | the class |
+| Query per row, whole entities loaded for a list | one projection |
+| `DateTime.Now`, `new HttpClient()`, static state | the injected clock, client, service |
+| Lost `await`, `.Result`, a missing cancellation token | async all the way |
+
+Namespaces follow folders when a file moves. An applied migration is never moved or renamed.
+
 ## Moving files
 
 `git mv old new`, then update every importer (search the old path and the
@@ -57,6 +78,6 @@ file naming; moving one changes its URL, so that is a behaviour change.
 
 ## Done when
 
-Every `verify` gate is green, the touched pages look and behave the same in
+Every `verify` gate is green, in a frontend the touched pages look and behave the same in
 each language on phone and desktop, and the diff
 contains no behaviour change. Ask the user before any commit.

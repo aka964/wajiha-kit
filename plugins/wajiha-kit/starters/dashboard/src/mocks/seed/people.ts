@@ -1,6 +1,5 @@
-import { type RoleResponse } from '@/types/api/directory';
 import { type MeResponse } from '@/types/api/me';
-/** Signed-in user, directory of people, roles. */
+/** Signed-in user, directory of people. */
 import { ALL_PERMISSIONS, ROLES, TENANT_ID, makeId } from './base';
 
 // Directory: users, employees, org units
@@ -93,21 +92,6 @@ export function directoryName(id: string | null | undefined): string | null {
   }
   return directory.find((entry) => entry.id === id)?.name ?? null;
 }
-
-export const roles: RoleResponse[] = [
-  { code: 'SUPERADMIN', name: 'مدير النظام', description: 'صلاحيات كاملة' },
-  {
-    code: 'INVENTORY_MANAGER',
-    name: 'مدير المخازن',
-    description: 'إدارة المستودعات والموافقات',
-  },
-  {
-    code: 'INVENTORY_USER',
-    name: 'أمين مخزن',
-    description: 'إدخال المستندات والجرد',
-  },
-  { code: 'FINANCE', name: 'المالية', description: 'التقييم والإقفال الشهري' },
-];
 
 export const me: MeResponse = {
   userId: ME_USER_ID,

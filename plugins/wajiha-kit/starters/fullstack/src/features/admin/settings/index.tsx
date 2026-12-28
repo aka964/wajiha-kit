@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Loader2 } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ChangePasswordForm } from './change-password-form';
 import { useSettingsPage } from './use-settings-page';
+import { NAME_MAX } from './validations';
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -27,33 +29,17 @@ export function SettingsPage() {
             </Button>
           </div>
         ) : page.isLoading ? (
-          <Skeleton className="h-56" />
+          <Skeleton className="h-28" />
         ) : (
           <Form {...page.form}>
             <form onSubmit={page.onSubmit} noValidate className="gap-row flex flex-col">
               <TextField
                 control={page.form.control}
-                name="name"
+                name="displayName"
                 label={t('settings.name')}
                 autoComplete="name"
-                maxLength={120}
+                maxLength={NAME_MAX}
                 required
-              />
-              <TextField
-                control={page.form.control}
-                name="email"
-                type="email"
-                label={t('settings.email')}
-                autoComplete="email"
-                dir="ltr"
-                maxLength={150}
-              />
-              <TextField
-                control={page.form.control}
-                name="jobTitle"
-                label={t('settings.jobTitle')}
-                autoComplete="organization-title"
-                maxLength={120}
               />
               <div>
                 <Button type="submit" disabled={page.isSaving}>
@@ -65,6 +51,8 @@ export function SettingsPage() {
           </Form>
         )}
       </div>
+
+      <ChangePasswordForm />
     </section>
   );
 }

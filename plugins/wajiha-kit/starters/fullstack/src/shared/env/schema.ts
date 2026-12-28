@@ -43,6 +43,11 @@ const publicEnvSchema = z.object({
   VITE_ALLOW_INDEXING: z.preprocess(emptyToUndefined, booleanText.default(false)),
   // Admin: the backend it talks to, and whether the built-in mock API (MSW, in the browser) answers instead.
   VITE_ADMIN_API_URL: z.preprocess(emptyToUndefined, apiBase.default('/api')),
+  // Admin: where the refresh token lives, in this tab ("session") or in an HttpOnly cookie of the API ("cookie").
+  VITE_ADMIN_AUTH_REFRESH: z.preprocess(
+    emptyToUndefined,
+    z.enum(['session', 'cookie']).default('session'),
+  ),
   VITE_ADMIN_API_MOCK: z.preprocess(emptyToUndefined, booleanText.default(false)),
 });
 

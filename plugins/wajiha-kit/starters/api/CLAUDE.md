@@ -64,24 +64,32 @@ docs/api/openapi.json        the contract the frontend is built from
 - **Users** (`Users/`) are part of every project, not an example: an administrator adds, stops and resets them. Nobody changes their own role or
   state, so one active administrator always remains. Roles are code: `Roles`, `UserFields.RolePattern`, and the dashboard's `roles.ts`.
 - **What a person types** carries `TypedText.OneLine` or `TypedText.Lines` on the model: PostgreSQL cannot store every character.
+- **The dashboard's frame** (`Shell/`): change log, home page, search, people picker, notifications, workspace. They know records by `RecordTypes`, never by class.
 - **Versions:** `ETag` on a record, `If-Match` on its change, 412 when it is old (`EntityTags`).
 
 ## Add an entity
 
 Copy each `Supplier*` file of the reference entity and rename it. In this order, building after each step:
 
-1. **Domain:** `<Entities>/<Entity>.cs` and its details record with the length limits; its codes in `ErrorCodes`. Operations are named for
+1. **Domain:** `<Entities>/<Entity>.cs`, an `IRecord` (what the change log and the bell call it), and its details record with the length limits; its codes in `ErrorCodes`. Operations are named for
    what happens (`Deactivate`), not `Update`.
 2. **Application:** the use cases, `I<Entity>Repository`, `I<Entity>Queries` with the view and the filter; four permissions in
-   `Permissions` (and in `All`), given to roles in `Roles`; one line per use case in `DependencyInjection`.
+   `Permissions` (and in `All`), given to roles in `Roles`; one line per use case in `DependencyInjection`; its line in `RecordTypes`.
 3. **Infrastructure:** the configuration (lengths from the domain, a unique index with a named constant, an index per sortable column), the
-   repository, the queries; a `DbSet` and, for a unique index, a `catch` in `AppDbContext`; both registered in
+   repository, the queries; its line in `ChangeLog.ByClass` (with the fields to hide) and in `RecordSources.ByType`; a `DbSet` and, for a unique index, a `catch` in `AppDbContext`; both registered in
    `DependencyInjection`. Then the migration: read its up and its down.
 4. **Api:** the models (limits from the domain, an `<example>` on each property) and the controller (`Name` is the
-   operationId, `[Authorize(Policy = ...)]`, one `[FailsWith]` per refusal); the messages in both languages.
+   operationId, `[Authorize(Policy = ...)]`, one `[FailsWith]` per refusal); the messages in both languages; its property in `SearchResponse`, and in
+   `OverviewSummaryResponse` when it is counted on the home page.
 5. **Tests:** copy `SupplierTests` in both test projects. Keep the cases for bad input, a taken code, an old version, an unknown id, a
    viewer, and the page edges.
 6. Regenerate `docs/api/openapi.json`, read the diff, run both test projects.
+
+**What these lines give for free:** every save of an `IRecord` is written to the change log (who, when, old and new value) in the same transaction, the record is
+found by search, counted and listed on the home page, each only for who may read it. A record without them stops the save, so none is forgotten.
+
+**The bell:** a use case tells people with `INotifier.Notify(user, ...)` or `NotifyHoldersAsync(permission, ...)`, from a kind in `Notices`; its texts are
+`NOTICE_<KIND>` and `NOTICE_<KIND>_TEXT` in both languages. Tell someone only what they would act on.
 
 A record that belongs to one user or tenant also filters by its owner inside the repository and the queries, and gets a test for
 "another user's record". The starter has no such record and no tenants.
@@ -97,11 +105,20 @@ Delete the reference entity when the first real one is done. First point the sha
 - The frontend's origin goes in `Cors:Origins`. With `Auth:RefreshTokenInCookie` true, the dashboard sets
   `VITE_AUTH_REFRESH="cookie"`: the refresh token is then out of any script's reach. Prefer it in production; the two must
   share a site (`app.example.com` and `api.example.com` do).
-- An admin that has no refresh signs the user out after `Auth:AccessTokenMinutes`.
+- The site-and-admin foundation does the same with `VITE_ADMIN_AUTH_REFRESH=cookie`.
+- Both send `If-Match` with every edit, so a record someone else changed meanwhile is refused (412), not overwritten.
+- `Workspace` in `appsettings.json` is the name in the box above the dashboard's menu.
 
 ## Before a deployment
 
-Set by environment variables, never in a file: `ConnectionStrings__Default`, `Auth__SigningKey` (at least 32 random
-characters; the API does not start without it), `Cors__Origins__0`, and for the first start `Database__FirstAdminUsername` and
-`Database__FirstAdminPassword`; that administrator then adds the others at `/v1/users`. `TimeZone` is where the users are. Migrations run as their own step. Behind a proxy, configure forwarded headers, or the sign-in limit counts
-every user as one client. The OpenAPI document is served in Development only.
+`.env.example` lists every setting of a server; the real values are environment variables there, never in a committed file. Without
+`Auth__SigningKey` (at least 32 random characters) the API does not start.
+
+- **One server:** `compose.production.yaml` runs the database, the migrations and the API, for a proxy on the same machine that holds the certificate.
+- **Another host:** the `Dockerfile`, and `migrate` as its argument once per version, before the new version starts
+  (`dotnet Starter.Api.dll migrate`; two at the same time wait for each other). A migration must leave the running version working: add first, remove one release later.
+- **`Proxy__Networks__0`:** where the proxy calls from (`10.0.0.0/8`). Left empty behind a proxy, all visitors share one sign-in limit, and the
+  API says so in its log. Never a network that visitors can call from.
+- **The first administrator** comes from `Database__FirstAdminUsername` and `...Password` while there is no user, and adds the others at `/v1/users`.
+- `/health/live` and `/health/ready` are for the host's checks. The OpenAPI document is served in Development only.
+- `.github/workflows/ci.yml` builds, checks the format, runs both test projects on PostgreSQL and builds the image. It deploys nothing.

@@ -57,7 +57,6 @@ export const endpoints = {
   directory: {
     resolve: '/api/directory/resolve',
     search: '/api/directory/search',
-    roles: '/api/directory/roles',
   },
   notifications: {
     list: '/api/notifications',

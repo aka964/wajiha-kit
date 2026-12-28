@@ -120,7 +120,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "^(wajiha-kit:)?(frontend-dev|test-engineer|refactor-architect)$",
+        "matcher": "^(wajiha-kit:)?(frontend-dev|backend-dev|test-engineer|refactor-architect)$",
         "hooks": [
           {
             "type": "command",

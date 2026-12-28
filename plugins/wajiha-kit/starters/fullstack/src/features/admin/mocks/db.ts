@@ -1,15 +1,17 @@
-import type { Profile, Supplier } from '../types/api';
-import { seedProfile, seedSuppliers } from './seed';
+import type { Me, Supplier, User } from '../types/api';
+import { seedMe, seedSuppliers, seedUsers } from './seed';
 
 /** The mock API's memory. resetMockDb() puts the demo data back (tests call it between cases). */
-export const db: { suppliers: Supplier[]; profile: Profile; nextId: number } = {
+export const db: { suppliers: Supplier[]; users: User[]; me: Me; nextId: number } = {
   suppliers: seedSuppliers(),
-  profile: seedProfile('Demo Admin'),
+  users: seedUsers(),
+  me: seedMe('Demo Admin'),
   nextId: 1000,
 };
 
 export function resetMockDb(): void {
   db.suppliers = seedSuppliers();
-  db.profile = seedProfile('Demo Admin');
+  db.users = seedUsers();
+  db.me = seedMe('Demo Admin');
   db.nextId = 1000;
 }

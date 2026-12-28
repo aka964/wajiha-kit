@@ -1,0 +1,40 @@
+# One server: the database, the migrations, then the API on 127.0.0.1:8080, for the proxy on the same machine (it holds the
+# certificate and sends X-Forwarded-For and X-Forwarded-Proto).
+#   cp .env.example .env     and fill it in
+#   docker compose -f compose.production.yaml up -d --build
+# The data is in the volume "db": back it up (docker compose -f compose.production.yaml exec db pg_dump -U starter starter).
+name: starter-production
+x-api: &api
+  build: .
+  image: starter-api
+  env_file: .env
+  environment:
+    ConnectionStrings__Default: "Host=db;Database=starter;Username=starter;Password=${POSTGRES_PASSWORD:?set it in .env}"
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: starter
+      POSTGRES_USER: starter
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set it in .env}"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U starter -d starter"]
+      interval: 5s
+      retries: 20
+  migrate:
+    <<: *api
+    command: ["migrate"]
+    depends_on:
+      db: { condition: service_healthy }
+  api:
+    <<: *api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+volumes:
+  db:

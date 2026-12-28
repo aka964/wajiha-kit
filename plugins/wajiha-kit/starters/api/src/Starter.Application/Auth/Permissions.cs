@@ -16,8 +16,10 @@ public static class Permissions
     public const string UserCreate = "user:create";
     public const string UserUpdate = "user:update";
 
+    public const string AuditLogRead = "audit_log:read";
+
     public static readonly IReadOnlyList<string> All =
-        [SupplierRead, SupplierCreate, SupplierUpdate, SupplierDelete, UserRead, UserCreate, UserUpdate];
+        [SupplierRead, SupplierCreate, SupplierUpdate, SupplierDelete, UserRead, UserCreate, UserUpdate, AuditLogRead];
 }
 
 public static class Roles
@@ -27,6 +29,9 @@ public static class Roles
 
     /// <summary>Every role a user can be given. The dashboard's <c>src/constants/roles.ts</c> lists the same ones.</summary>
     public static readonly IReadOnlyList<string> All = [Admin, Viewer];
+
+    public static IReadOnlyList<string> With(string permission) =>
+        [.. All.Where(role => PermissionsOf(role).Contains(permission))];
 
     /// <summary>What a role may do. An unknown role may do nothing.</summary>
     public static IReadOnlyList<string> PermissionsOf(string role) => role switch

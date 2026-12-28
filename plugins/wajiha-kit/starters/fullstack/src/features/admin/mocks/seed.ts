@@ -1,4 +1,4 @@
-import type { Profile, Supplier } from '../types/api';
+import type { Me, Supplier, User } from '../types/api';
 
 // Demo data for the mock API. Every name, phone and address is invented; e-mails use example.com
 // (reserved for documentation). It lives in memory and resets when the page reloads.
@@ -39,6 +39,20 @@ export function seedSuppliers(): Supplier[] {
   return Array.from({ length: SUPPLIER_COUNT }, (_, index) => seedSupplier(index));
 }
 
-export function seedProfile(name: string): Profile {
-  return { name, email: 'admin@example.com', jobTitle: '' };
+/** The id of the signed-in demo user, and its row in the users list. */
+export const ME_ID = 'user-admin';
+
+export function seedMe(name: string): Me {
+  return { userId: ME_ID, username: 'admin', displayName: name };
+}
+
+export function seedUsers(): User[] {
+  return Array.from({ length: 12 }, (_, index) => ({
+    id: index === 0 ? ME_ID : `user-${index}`,
+    username: index === 0 ? 'admin' : `viewer.${index}`,
+    name: index === 0 ? 'Demo Admin' : `مستخدم تجريبي ${index}`,
+    role: index === 0 ? 'admin' : 'viewer',
+    isActive: index !== 11,
+    createdAt: new Date(SEED_NOW - index * DAY_MS).toISOString(),
+  }));
 }

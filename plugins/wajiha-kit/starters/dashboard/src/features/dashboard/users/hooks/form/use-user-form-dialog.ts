@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { getErrorStatus } from '@/api/error/api-error';
 import { applyApiFieldErrors } from '@/api/error/field-errors';
 import { useMe } from '@/hooks/use-me';
 import { useSingleFlight } from '@/hooks/use-single-flight';
@@ -43,6 +44,11 @@ export function useUserFormDialog(mode: UserFormMode, onDone: () => void) {
   const onError = (error: unknown) => {
     // The client already toasted the summary; put field messages under the inputs.
     applyApiFieldErrors(error, form.setError, USER_FORM_FIELDS);
+    if (getErrorStatus(error) === 412) {
+      // Someone saved first. Reads the newer record: what the user typed stays,
+      // the rest follows it, and the next save sends the new version.
+      void detail.refetch();
+    }
   };
 
   const submit = form.handleSubmit((values) => {
@@ -54,7 +60,11 @@ export function useUserFormDialog(mode: UserFormMode, onDone: () => void) {
     const settle = { onSettled: flight.end };
     if (editId !== null) {
       update.mutate(
-        { id: editId, payload: toUserPayload(values) },
+        {
+          id: editId,
+          payload: toUserPayload(values),
+          etag: detail.data?.etag ?? null,
+        },
         { onSuccess: onDone, onError, ...settle },
       );
       return;

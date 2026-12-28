@@ -40,6 +40,7 @@ function menuRoutes(root: AnyRoute) {
 function signIn() {
   startSession({
     accessToken: 'mock-token-admin-abc',
+    refreshToken: 'mock-refresh-admin-abc',
     user: { id: 'u1', username: 'sara', name: 'Sara Ahmed' },
     roles: ['admin'],
     permissions: [],
@@ -72,10 +73,10 @@ describe('<UserMenu>', () => {
 
   it('signs out: tells the backend with the old token, forgets the session, lands on login', async () => {
     signIn();
-    const seen: Array<string | null> = [];
+    const seen: unknown[] = [];
     server.use(
-      http.post(logoutUrl, ({ request }) => {
-        seen.push(request.headers.get('Authorization'));
+      http.post(logoutUrl, async ({ request }) => {
+        seen.push(request.headers.get('Authorization'), await request.json());
         return new HttpResponse(null, { status: 204 });
       }),
     );
@@ -90,7 +91,10 @@ describe('<UserMenu>', () => {
     expect(useAuthStore.getState()).toMatchObject({ user: null, accessToken: null });
     expect(usePermissionStore.getState().roles).toEqual([]);
     await waitFor(() => {
-      expect(seen).toEqual(['Bearer mock-token-admin-abc']);
+      expect(seen).toEqual([
+        'Bearer mock-token-admin-abc',
+        { refreshToken: 'mock-refresh-admin-abc' },
+      ]);
     });
   });
 

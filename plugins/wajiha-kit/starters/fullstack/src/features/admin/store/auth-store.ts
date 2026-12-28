@@ -5,31 +5,40 @@ import { SESSION_STORE_VERSION, sessionPersistStorage } from './session-storage'
 
 export type AdminUser = { id: string; username: string; name: string };
 
+type Tokens = { accessToken: string; refreshToken: string | null };
+
 type AuthState = {
   user: AdminUser | null;
   accessToken: string | null;
-  setSession: (session: { user: AdminUser; accessToken: string }) => void;
+  /** Good for one refresh. Null when the backend has none, or keeps it in a cookie. */
+  refreshToken: string | null;
+  setSession: (session: { user: AdminUser } & Tokens) => void;
+  setTokens: (tokens: Tokens) => void;
   setUser: (user: AdminUser) => void;
   clear: () => void;
 };
 
 /**
  * The admin session. sessionStorage, not localStorage: closing the tab signs out, and nothing outlives the
- * browser session. A real backend can move the token into an HttpOnly cookie (see STRUCTURE.md).
+ * browser session. With VITE_ADMIN_AUTH_REFRESH=cookie the refresh token is not here at all.
  */
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
       accessToken: null,
-      setSession: ({ user, accessToken }) => {
-        set({ user, accessToken });
+      refreshToken: null,
+      setSession: ({ user, accessToken, refreshToken }) => {
+        set({ user, accessToken, refreshToken });
+      },
+      setTokens: ({ accessToken, refreshToken }) => {
+        set({ accessToken, refreshToken });
       },
       setUser: (user) => {
         set({ user });
       },
       clear: () => {
-        set({ user: null, accessToken: null });
+        set({ user: null, accessToken: null, refreshToken: null });
         usePermissionStore.getState().clear();
       },
     }),

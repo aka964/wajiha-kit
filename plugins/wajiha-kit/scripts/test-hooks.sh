@@ -633,6 +633,8 @@ printf '{ "name": "fixture", "scripts": { "typecheck": "tsc -p tsconfig.json" } 
 printf 'export const b: number = "text"\n' >"$FEATURE/src/b.ts"
 run_hook subagent-gate.sh '{"hook_event_name":"SubagentStop","agent_type":"frontend-dev","stop_hook_active":false}'
 if [ "$CODE" -eq 0 ] && [ "$(printf '%s' "$OUT" | jq -r '.decision')" = block ] && printf '%s' "$OUT" | jq -r '.reason' | grep -q 'b.ts'; then ok; else ko "subagent-gate sends frontend-dev back with the type errors" "exit $CODE: $OUT"; fi
+run_hook subagent-gate.sh '{"hook_event_name":"SubagentStop","agent_type":"wajiha-kit:backend-dev","stop_hook_active":false}'
+if [ "$CODE" -eq 0 ] && [ "$(printf '%s' "$OUT" | jq -r '.decision')" = block ]; then ok; else ko "subagent-gate checks backend-dev too" "$OUT"; fi
 run_hook subagent-gate.sh '{"hook_event_name":"SubagentStop","agent_type":"wajiha-kit:frontend-dev","stop_hook_active":false}'
 if [ "$CODE" -eq 0 ] && [ "$(printf '%s' "$OUT" | jq -r '.decision')" = block ]; then ok; else ko "subagent-gate also gates the plugin-qualified agent name" "exit $CODE: $OUT"; fi
 rm -f "$FEATURE/src/b.ts"
@@ -1112,6 +1114,21 @@ build_stop false
 printf '# Plan\nStatus: done\n\n- [ ] 9. Something\n' >"$BT/PLAN.md"
 build_stop false
 [ "$CODE" -eq 0 ] && ok || ko "build-gate stays out of a project that is not being built" "exit $CODE: $ERR"
+
+# The foundations fit each other: every path a frontend asks for (its demo pages aside) is in the API's document, and the other way round.
+SPEC_PATHS="$(jq -r '.paths | keys[]' "$PLUGIN/starters/api/docs/api/openapi.json" | tr -d '\r' | sed -E 's#^/v1/##; s/\{[^}]*\}/{}/g' | sort -u)"
+for pair in dashboard:src/constants/api.ts fullstack:src/features/admin/api/endpoints.ts; do
+  asked="$(tr -d '\r' <"$PLUGIN/starters/${pair%%:*}/${pair#*:}" | grep -v '^ *[*/]' | grep -oE "'[^']*'|\`[^\`]*\`" | sed -E 's/^.(.*).$/\1/; s/\$\{[^}]*\}/{}/g; s#^/?(api/)?##' \
+    | grep -vE '^(warehouses|units-of-measure|item-categories|attribute-definitions)(/|$)' | sort -u)"
+  OUT="$(printf '%s\n' "$asked" | grep -Fxv -- "$SPEC_PATHS")"
+  [ -n "$asked" ] && [ -z "$OUT" ] && ok || ko "the API foundation has every path of ${pair%%:*}" "$OUT"
+  FIT="$WORK/Both (b)/fit-${pair%%:*}"
+  mkdir -p "$FIT/api/docs/api" "$FIT/web/$(dirname "${pair#*:}")"
+  cp "$PLUGIN/starters/api/docs/api/openapi.json" "$FIT/api/docs/api/"
+  sed -E "s#(['\`])/?api/#\1/v1/#" "$PLUGIN/starters/${pair%%:*}/${pair#*:}" >"$FIT/web/${pair#*:}"
+  OUT="$("$HOOKS/kit-build-check.sh" "$FIT" | grep '^no screen uses')"
+  [ -z "$OUT" ] && ok || ko "${pair%%:*} has a place for every path of the API foundation" "$OUT"
+done
 
 # Its own ports for each project: both starters, then the connection finds the API by itself.
 PT="$WORK/Both (b)/ports"

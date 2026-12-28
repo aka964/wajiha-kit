@@ -10,6 +10,7 @@ export const SEARCH_GROUP_ORDER: readonly GlobalSearchGroup[] = [
   'suppliers',
   'categories',
   'units',
+  'users',
 ];
 
 /** Flat, ordered option list (one block per resource) from a search response. */

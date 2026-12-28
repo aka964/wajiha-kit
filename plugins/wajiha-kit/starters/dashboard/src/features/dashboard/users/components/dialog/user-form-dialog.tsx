@@ -5,7 +5,9 @@ import { ReadOnlyField } from '@/components/fields/read-only-field';
 import { SelectField } from '@/components/fields/select-field';
 import { SwitchField } from '@/components/fields/switch-field';
 import { TextField } from '@/components/fields/text-field';
+import { AuditLogButton } from '@/components/shared/audit-log-button';
 import { Form } from '@/components/ui/form';
+import { AUDIT_ENTITY } from '@/constants/audit-entities';
 import { ROLES } from '@/constants/roles';
 import { activeBadge } from '@/utils/status-tones';
 import {
@@ -49,6 +51,15 @@ export function UserFormDialog({ mode, onClose }: UserFormDialogProps) {
         isPending={dialog.isPending}
         canSubmit={!dialog.isLoading && !dialog.loadFailed}
         onSubmit={dialog.submit}
+        footerExtra={
+          person ? (
+            <AuditLogButton
+              entity={AUDIT_ENTITY.user}
+              entityId={person.id}
+              variant="ghost"
+            />
+          ) : null
+        }
       >
         <FormDialogBody
           isLoading={dialog.isLoading}
