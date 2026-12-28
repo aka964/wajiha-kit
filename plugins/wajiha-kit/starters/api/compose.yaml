@@ -1,5 +1,7 @@
 # The local database. `docker compose up -d` starts it, `docker compose down -v` deletes it with its data.
 # The password is for this machine only; it matches appsettings.Development.json.
+# The name keeps this database apart from every other project whose folder is also called api.
+name: starter
 services:
   db:
     image: postgres:17-alpine

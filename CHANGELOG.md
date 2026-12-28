@@ -3,6 +3,10 @@
 Versions are the `version` in `plugins/wajiha-kit/.claude-plugin/plugin.json`. A project only receives an update when
 that number changes.
 
+## 1.23.1
+- **Two projects of the kit no longer share one Docker project.** Both had their database in a folder named `api`, so starting the second one replaced the first one's
+  container (its data stayed). `compose.yaml` now has a name, which `rename.sh` sets. A project made before this keeps its old name: adding one later would start an empty database.
+
 ## 1.23.0
 The first real run with 1.22.0 finished every part, its API and its screens, and then stopped to ask for a yes to the last step: the frontend was still on mock data.
 

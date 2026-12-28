@@ -23,7 +23,7 @@ how to add one; the rules say why. Project facts: `.claude/rules/project.md`.
 ## Commands
 
 ```sh
-docker compose up -d                                   # the local database, on port 5433
+docker compose up -d                                   # the local database, on port 5433 (one project at a time)
 dotnet run --project src/Starter.Api                   # http://localhost:5080, migrates and seeds in Development
 dotnet build Starter.slnx                              # warnings are errors
 dotnet test tests/Starter.UnitTests                    # no database: rules, layers, messages (the gate runs this)
